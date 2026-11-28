@@ -16,6 +16,10 @@ import soeursPhoto from '../../assets/photos/soeurs.jpg';
 import boxBurgers from '../../assets/photos/box-burgers.jpg';
 import boxMix from '../../assets/photos/box-mix.jpg';
 import gateauCitron from '../../assets/photos/gateau-citron.jpg';
+import livTrio from '../../assets/photos/livraison-trio.jpg';
+import livVerte from '../../assets/photos/livraison-crepe-verte.jpg';
+import livSac from '../../assets/photos/livraison-sac.jpg';
+import livPastels from '../../assets/photos/livraison-pastels-panier.jpg';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
@@ -28,6 +32,14 @@ const badges: Record<string, { fr: string; ru: string }> = {
 
 // L'expérience client : les trois promesses de la maison, et une vraie personne au bout du fil.
 const [frais, pareil, prenom] = promesses;
+
+// Vraies commandes photographiées telles qu'elles sont livrées.
+const galerieLivraison = [
+  { src: livTrio, alt: { fr: 'Crêpes salées, pastels et bouteille de bissap dans leurs boîtes de livraison', ru: 'Солёные блины, пастели и бутылка биссапа в коробках для доставки' } },
+  { src: livVerte, alt: { fr: 'Crêpe nappée de vert et de chocolat, pastels et tasse de bissap dans un panier en osier', ru: 'Блин с зелёной и шоколадной глазурью, пастели и чашка биссапа в плетёной корзине' } },
+  { src: livPastels, alt: { fr: 'Deux boîtes de pastels ouvertes dans un panier en osier', ru: 'Две открытые коробки пастелей в плетёной корзине' } },
+  { src: livSac, alt: { fr: 'Sac kraft écrit à la main : « Bonne Dégustation », « Мой любимый », « Спасибо ! »', ru: 'Крафт-пакет с надписями от руки: «Bonne Dégustation», «Мой любимый», «Спасибо!»' } },
+];
 const experience = [
   prenom,
   frais,
@@ -114,6 +126,14 @@ const etapes = parcours.map((e) => ({ t: e.titre[lang], d: e.texte[lang] }));
           <li><h3>{e.titre[lang]}</h3><p>{e.texte[lang]}</p></li>
         ))}
       </ul>
+    </div>
+  </section>
+
+  <!-- 4 ter. Les commandes telles qu'elles arrivent -->
+  <section class="wrap livraison" aria-labelledby="livraison-titre">
+    <p class="eyebrow" id="livraison-titre">{fr ? 'Comme à la livraison' : 'Так выглядит доставка'}</p>
+    <div class="livraison__grille">
+      {galerieLivraison.map((g) => <Image src={g.src} alt={g.alt[lang]} widths={[300, 480, 640]} sizes="(max-width: 860px) 50vw, 25vw" format="webp" quality={78} />)}
     </div>
   </section>
 
@@ -280,6 +300,10 @@ const etapes = parcours.map((e) => ({ t: e.titre[lang], d: e.texte[lang] }));
   .experience { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
   .experience__pic { aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden; max-height: 640px; }
   .experience__pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
+  .livraison { display: grid; gap: var(--space-3); padding-bottom: var(--space-6); }
+  .livraison__grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .livraison__grille :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; background: var(--alveole); }
+  @media (max-width: 860px) { .livraison__grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .experience__txt { display: grid; gap: var(--space-4); }
   .experience h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); }
   .experience__lead { font-size: var(--step-1); line-height: 1.5; max-width: 44ch; }

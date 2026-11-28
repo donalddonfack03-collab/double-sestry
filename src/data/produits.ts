@@ -47,6 +47,8 @@ export interface Produit {
   /** Nom du fichier dans src/assets/photos/ ; absente = alvéole de couleur avec le nom. */
   photo?: string;
   photoAlt?: T;
+  /** Photos du produit tel qu'il est livré (dans sa boîte), montrées sous la photo principale. */
+  photosLivraison?: { photo: string; alt: T }[];
   /** Prix de départ seulement : le prix final se fixe sur WhatsApp (pas d'ajout au panier). */
   surMesure?: boolean;
   /** Les formats sont des versions différentes : le client doit choisir avant l'ajout au panier. */
@@ -82,6 +84,10 @@ export const produits: Produit[] = [
     },
     photo: 'crepes.jpg',
     photoAlt: { fr: 'Quatre crêpes La Sestry pliées en carré dans une assiette', ru: 'Четыре блина La Sestry, сложенные квадратиком, на тарелке' },
+    photosLivraison: [
+      { photo: 'livraison-sestry-boite.jpg', alt: { fr: 'Crêpes La Sestry pliées dans leur boîte de livraison', ru: 'Блины La Sestry, сложенные в коробке для доставки' } },
+      { photo: 'livraison-sestry-assiette.jpg', alt: { fr: 'Crêpes La Sestry dans une assiette, avec une bouteille de bissap', ru: 'Блины La Sestry на тарелке с бутылкой биссапа' } },
+    ],
   },
   {
     slug: 'la-choco',
@@ -104,6 +110,10 @@ export const produits: Produit[] = [
     conservation: deuxJours,
     photo: 'choco.jpg',
     photoAlt: { fr: 'Crêpes La Choco roulées, avec des traits de chocolat, dans leur boîte', ru: 'Свёрнутые блины La Choco с шоколадными полосками в коробке' },
+    photosLivraison: [
+      { photo: 'livraison-choco.jpg', alt: { fr: 'Trois crêpes La Choco roulées dans leur boîte de livraison', ru: 'Три свёрнутых блина La Choco в коробке для доставки' } },
+      { photo: 'livraison-choco-bissap.jpg', alt: { fr: 'Crêpes La Choco dans leur boîte, à côté d’une bouteille de bissap', ru: 'Блины La Choco в коробке рядом с бутылкой биссапа' } },
+    ],
   },
   {
     slug: 'lotus',
@@ -149,6 +159,10 @@ export const produits: Produit[] = [
     },
     photo: 'pastels.jpg',
     photoAlt: { fr: 'Quatre pastels dorés dans une assiette', ru: 'Четыре золотистых пастели на тарелке' },
+    photosLivraison: [
+      { photo: 'livraison-pastels-boite.jpg', alt: { fr: 'Pastels dorés dans leur boîte de livraison', ru: 'Золотистые пастели в коробке для доставки' } },
+      { photo: 'livraison-pastels-panier.jpg', alt: { fr: 'Deux boîtes de pastels ouvertes dans un panier en osier', ru: 'Две открытые коробки пастелей в плетёной корзине' } },
+    ],
   },
   {
     slug: 'bissap',

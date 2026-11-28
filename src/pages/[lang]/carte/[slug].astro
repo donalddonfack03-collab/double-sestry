@@ -31,6 +31,9 @@ const autres = enVente
   .sort((a, b) => Number(b.categorie === p.categorie) - Number(a.categorie === p.categorie))
   .slice(0, 2);
 const photoSrc = p.photo ? photos[`../../../assets/photos/${p.photo}`]?.default : undefined;
+const livraison = (p.photosLivraison ?? [])
+  .map((l) => ({ src: photos[`../../../assets/photos/${l.photo}`]?.default, alt: l.alt[lang] }))
+  .filter((l): l is { src: ImageMetadata; alt: string } => !!l.src);
 const hexLabel = p.nom[lang].includes(':') ? p.nom[lang].split(':').pop()!.trim() : undefined;
 ---
 <Base lang={lang} title={p.nom[lang]} ogType="product" jsonLd={produitSchema(p, lang, Astro.site!)} description={`${p.accroche[lang]}. ${p.description[lang]}`.slice(0, 158)}>
@@ -46,6 +49,14 @@ const hexLabel = p.nom[lang].includes(':') ? p.nom[lang].split(':').pop()!.trim(
         <div class="photo"><Image src={photoSrc} alt={p.photoAlt?.[lang] ?? ''} widths={[480, 720, 960]} sizes="(max-width: 820px) 100vw, 520px" loading="eager" fetchpriority="high" format="webp" quality={80} /></div>
       ) : (
         <Hex label={hexLabel} tone={p.categorie === 'formule' ? 'alveole' : 'miel'} width={440} loading="eager" />
+      )}
+      {livraison.length > 0 && (
+        <figure class="livraison">
+          <div class="livraison__photos">
+            {livraison.map((l) => <Image src={l.src} alt={l.alt} widths={[240, 400, 520]} sizes="(max-width: 820px) 50vw, 255px" format="webp" quality={78} />)}
+          </div>
+          <figcaption>{fr ? 'Comme à la livraison, dans sa boîte.' : 'Так выглядит при доставке — в коробке.'}</figcaption>
+        </figure>
       )}
     </div>
     <div class="infos">
@@ -114,6 +125,10 @@ const hexLabel = p.nom[lang].includes(':') ? p.nom[lang].split(':').pop()!.trim(
   .visuel { position: sticky; top: 90px; }
   .photo { aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: var(--alveole); }
   .photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .livraison { margin: var(--space-3) 0 0; }
+  .livraison__photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .livraison__photos :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--alveole); }
+  .livraison figcaption { margin-top: 6px; font-size: var(--step--1); color: var(--muted); }
   .infos { display: grid; gap: var(--space-6); min-width: 0; max-width: 60ch; }
   .desc { font-size: var(--step-1); line-height: 1.55; color: var(--ink); }
   .order { display: grid; gap: var(--space-2); justify-items: start; }
