@@ -113,6 +113,7 @@ export const produits: Produit[] = [
     photosLivraison: [
       { photo: 'livraison-choco.jpg', alt: { fr: 'Trois crêpes La Choco roulées dans leur boîte de livraison', ru: 'Три свёрнутых блина La Choco в коробке для доставки' } },
       { photo: 'livraison-choco-bissap.jpg', alt: { fr: 'Crêpes La Choco dans leur boîte, à côté d’une bouteille de bissap', ru: 'Блины La Choco в коробке рядом с бутылкой биссапа' } },
+      { photo: 'livraison-choco-vert.jpg', alt: { fr: 'Deux crêpes roulées, nappées de chocolat et d’un filet vert, dans leur boîte de livraison', ru: 'Два свёрнутых блина с шоколадной и зелёной глазурью в коробке для доставки' } },
     ],
   },
   {
