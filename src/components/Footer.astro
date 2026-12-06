@@ -1,42 +1,89 @@
 ---
+// Pied de page : signature manuscrite, infos pratiques, WhatsApp, liens FR / RU.
 import Mark from './Mark.astro';
-import { t, path, type Lang } from '../i18n/ui';
-import { contact, marque, lienWhatsApp } from '../data/infos';
+import { t, path, switchLang, langs, type Lang } from '../i18n/ui';
+import { contact, marque, lienWhatsApp, retrait } from '../data/infos';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const fr = lang === 'fr';
+const current = Astro.url.pathname;
 ---
 <footer class="site-footer">
-  <div class="wrap grid">
-    <div class="id">
-      <Mark size="46px" />
-      <div>
-        <p class="name">Double Sestry</p>
-        <p class="sig">{marque.signature}</p>
-        <p class="muted">{lang === 'fr' ? 'Fait maison à' : 'Домашняя кухня,'} {marque.ville[lang]}</p>
+  <div class="wrap">
+    <div class="haut">
+      <p class="devise manuscrit">{marque.devise[lang]}</p>
+      <div class="id">
+        <Mark size="46px" />
+        <div>
+          <p class="name">Double Sestry</p>
+          <p class="sig signature">{marque.signature}</p>
+        </div>
       </div>
     </div>
-    <nav aria-label={lang === 'fr' ? 'Pied de page' : 'Нижнее меню'}>
-      <a href={path(lang, 'carte')}>{t(lang, 'nav.carte')}</a>
-      <a href={path(lang, 'histoire')}>{t(lang, 'nav.histoire')}</a>
-      <a href={path(lang, 'commander')}>{t(lang, 'nav.commander')}</a>
-    </nav>
-    <div class="contact">
-      <p class="muted">WhatsApp</p>
-      <a class="num" href={lienWhatsApp(contact.messageParDefaut[lang])}>{contact.telephone}</a>
+
+    <div class="infos">
+      <div class="bloc">
+        <h2>{fr ? 'Commander' : 'Заказ'}</h2>
+        <p>{fr ? <>Jusqu’au <b>{retrait.finCommandes.fr}</b>, sur WhatsApp.</> : <>До <b>{retrait.finCommandes.ru}</b>, в WhatsApp.</>}</p>
+        <!-- Ligne discrète qui remplace l'ancien bandeau d'annonce du haut de page. -->
+        <p class="etat">
+          <span class="si-ouvert">{fr ? 'Les commandes sont ouvertes.' : 'Заказы открыты.'}</span>
+          <span class="si-clos">{fr ? 'Dernière minute ? Écrivez-nous : selon disponibilité.' : 'В последний момент? Напишите нам — по наличию.'}</span>
+        </p>
+      </div>
+      <div class="bloc">
+        <h2>{fr ? 'Retrait' : 'Выдача'}</h2>
+        <p>{fr ? 'Bezhitskaya 16 b, Briansk' : 'ул. Бежицкая, 16Б, Брянск'}</p>
+        <p>{fr ? <>Samedi dès <b>12 h</b> · dimanche dès <b>9 h</b></> : <>Суббота с <b>12:00</b> · воскресенье с <b>9:00</b></>}</p>
+      </div>
+      <div class="bloc">
+        <h2>WhatsApp</h2>
+        <a class="num" href={lienWhatsApp(contact.messageParDefaut[lang])}>{contact.telephone}</a>
+      </div>
+      <nav class="bloc" aria-label={fr ? 'Pied de page' : 'Нижнее меню'}>
+        <h2>{fr ? 'Le site' : 'Сайт'}</h2>
+        <a href={path(lang, 'carte')}>{t(lang, 'nav.carte')}</a>
+        <a href={path(lang, 'histoire')}>{t(lang, 'nav.histoire')}</a>
+        <a href={path(lang, 'commander')}>{t(lang, 'nav.commander')}</a>
+        <p class="langues">
+          {langs.map((l) => (
+            <a href={switchLang(current, l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>{l === 'fr' ? 'Français' : 'Русский'}</a>
+          ))}
+        </p>
+      </nav>
     </div>
   </div>
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--line); padding-block: var(--space-7); margin-top: var(--space-8); }
-  .grid { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: center; justify-content: space-between; }
+  .site-footer { border-top: 1px solid var(--line); padding-block: var(--space-8) var(--space-7); margin-top: var(--space-8); }
+  /* Rendu différé tant que le pied de page est loin de l'écran : la police manuscrite n'est chargée qu'en arrivant en bas. */
+  .site-footer { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+  /* Une page qui finit par un aplat pleine largeur rejoint directement le pied de page. */
+  :global(main:has(> .plein:last-child)) + .site-footer { margin-top: 0; border-top: 0; }
+  .haut { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-5) var(--space-6); padding-bottom: var(--space-6); border-bottom: 1px solid var(--line); }
+  /* La signature manuscrite : le seul usage de Caveat sur le site. */
+  .devise { font-size: clamp(2.4rem, 1.6rem + 3vw, 4.4rem); line-height: 1; color: var(--choco); }
   .id { display: flex; gap: var(--space-3); align-items: center; }
-  .name { font-family: var(--font-display); font-weight: var(--display-weight); color: var(--choco); font-size: 1.15rem; }
-  .sig { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--miel-ink); }
-  .muted { color: var(--muted); font-size: var(--step--1); }
-  nav { display: flex; gap: var(--space-5); flex-wrap: wrap; }
-  nav a { color: var(--muted); text-decoration: none; font-weight: 650; }
-  nav a:hover { color: var(--choco); }
-  .num { font-weight: 750; color: var(--choco); text-decoration: none; font-variant-numeric: tabular-nums; }
+  .name { font-family: var(--font-display); font-weight: var(--display-weight); color: var(--choco); font-size: 1.35rem; letter-spacing: 0.005em; }
+  .sig { font-size: 0.66rem; font-weight: 500; color: var(--accent-ink); margin-top: 4px; }
+  .infos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-6); padding-top: var(--space-6); }
+  .bloc { display: grid; gap: 6px; align-content: start; color: var(--ink); font-size: 0.98rem; line-height: 1.5; }
+  .bloc h2 { font-family: var(--font-body); font-size: 0.74rem; font-weight: 700; line-height: 1.4; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-ink); margin-bottom: 4px; }
+  .bloc b { color: var(--choco); font-weight: 700; }
+  .etat { color: var(--muted); font-size: var(--step--1); }
+  .num { font-weight: 700; font-size: 1.15rem; color: var(--choco); text-decoration: none; font-variant-numeric: tabular-nums; justify-self: start; }
+  .num:hover { text-decoration: underline; }
+  nav a { color: var(--ink); text-decoration: none; font-weight: 600; justify-self: start; }
+  nav a:hover { color: var(--choco); text-decoration: underline; }
+  .langues { display: flex; gap: 16px; margin-top: 8px; }
+  .langues a { color: var(--muted); font-weight: 600; }
+  .langues a[aria-current='true'] { color: var(--choco); text-decoration: underline; text-decoration-color: var(--accent-trait); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  @media (max-width: 900px) { .infos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) {
+    .infos { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+    nav a, .num, .langues a { display: inline-flex; align-items: center; min-height: 44px; }
+    nav.bloc { gap: 0; }
+  }
 </style>

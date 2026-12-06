@@ -1,7 +1,18 @@
 /* Styles de base et utilitaires partagés. Les composants gardent leurs propres styles. */
-@import '@fontsource-variable/playfair-display';
-@import '@fontsource-variable/playfair-display/wght-italic.css';
-@import '@fontsource-variable/montserrat';
+/* Titres : Young Serif (latin), relayée par Lora pour le cyrillique. */
+/* Les fichiers « par graisse » (400.css…) déclarent chaque sous-ensemble avec son unicode-range :
+   le navigateur ne télécharge que les sous-ensembles utilisés par la page (latin-ext pour œ et ₽, etc.).
+   Les fichiers « latin-400.css » n'en ont pas et étaient tous téléchargés. */
+@import '@fontsource/young-serif/400.css';
+@import '@fontsource-variable/lora/wght.css';
+/* Texte : Figtree (latin), relayée par Manrope pour le cyrillique. Trois graisses : 400, 600, 700
+   (500 se rend en 400 ; 750 et 800 se rendent en 700). */
+@import '@fontsource/figtree/400.css';
+@import '@fontsource/figtree/600.css';
+@import '@fontsource/figtree/700.css';
+@import '@fontsource-variable/manrope';
+/* Signature manuscrite « Fait maison, fait pour toi » (avec parcimonie). */
+@import '@fontsource/caveat/600.css';
 @import './tokens.css';
 
 *,
@@ -22,6 +33,7 @@ body {
   font-family: var(--font-body);
   font-size: var(--step-0);
   line-height: 1.6;
+  font-feature-settings: 'kern', 'liga';
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -40,11 +52,15 @@ h2,
 h3 {
   font-family: var(--font-display);
   font-weight: var(--display-weight);
-  color: var(--choco);
-  line-height: 1.08;
+  color: var(--titre);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
   margin: 0;
   text-wrap: balance;
 }
+/* Russe : Lora reprend les titres, un peu plus grasse pour tenir le même poids que Young Serif. */
+html[lang='ru'] :is(h1, h2, .affiche) { font-weight: 600; letter-spacing: -0.005em; }
+h3 { font-family: var(--font-body); font-weight: 700; letter-spacing: -0.005em; line-height: 1.25; color: var(--choco); }
 h1 { font-size: var(--step-4); }
 h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-1); }
@@ -54,7 +70,7 @@ p { margin: 0; text-wrap: pretty; }
 a { color: inherit; text-underline-offset: 0.18em; }
 
 :focus-visible {
-  outline: 2.5px solid var(--miel);
+  outline: 2.5px solid var(--focus);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -70,8 +86,8 @@ a { color: inherit; text-underline-offset: 0.18em; }
 
 .eyebrow {
   font-size: 0.76rem;
-  font-weight: 750;
-  letter-spacing: 0.14em;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--miel-ink);
 }
@@ -109,15 +125,21 @@ a { color: inherit; text-underline-offset: 0.18em; }
   border-radius: var(--radius-pill);
   border: 0;
   font: inherit;
-  font-weight: 750;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
-.btn:hover { transform: translateY(-1px); }
-.btn--main { background: var(--choco); color: var(--on-choco); }
-.btn--miel { background: var(--miel); color: var(--on-miel); }
-.btn--ghost { background: transparent; color: var(--choco); box-shadow: inset 0 0 0 1.5px var(--choco); }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0); }
+/* États communs : survol, appui, désactivé. Les couleurs viennent des rôles de tokens.css. */
+.btn--main { background: var(--action-bg); color: var(--action-fg); box-shadow: inset 0 0 0 1.5px var(--action-bord); }
+.btn--main:hover { background: var(--action-hover-bg); color: var(--action-hover-fg); }
+.btn--main:active { background: var(--action-active-bg); color: var(--action-fg); }
+.btn--ghost { background: transparent; color: var(--contour); box-shadow: inset 0 0 0 1.5px var(--contour); }
+.btn--ghost:hover { background: var(--contour-hover-bg); color: var(--contour-hover-fg); }
+.btn:disabled, .btn[aria-disabled='true'] { background: var(--off-bg); color: var(--off-fg); box-shadow: none; cursor: not-allowed; transform: none; }
 .btn svg { width: 1.15em; height: 1.15em; flex: none; }
 
 /* Forme d'alvéole, réutilisée par plusieurs composants. */
@@ -133,3 +155,48 @@ a { color: inherit; text-underline-offset: 0.18em; }
 .si-clos { display: none !important; }
 html[data-commandes='closes'] .si-ouvert { display: none !important; }
 html[data-commandes='closes'] .si-clos { display: revert !important; }
+
+/* Aucun italique sur le site : le contraste vient de la graisse, de la taille et de l'espacement. */
+html { font-synthesis: none; }
+em, i, cite, address, dfn, var { font-style: normal; }
+
+/* Signature de marque sous le nom (« la maison des Douceurs ») : Figtree, petites capitales espacées. */
+.signature { font-family: var(--font-body); font-style: normal; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+
+/* Signature manuscrite « Fait maison, fait pour toi » : Caveat, à utiliser avec parcimonie. */
+.manuscrit { font-family: var(--font-script); font-weight: 600; font-style: normal; letter-spacing: 0; text-transform: none; line-height: 1.1; }
+
+/* Grand titre éditorial : Young Serif en casse normale, interlignage serré. */
+.affiche { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: none; line-height: 1; letter-spacing: -0.015em; }
+html[lang='ru'] .affiche { line-height: 1.08; }
+
+/* Apparition douce au défilement : fondu et légère montée (24 px, 0,55 s), une seule fois.
+   Activée par un petit IntersectionObserver (layouts/Base.astro), sans bibliothèque.
+   Sans JavaScript ou avec « animations réduites », tout est visible tout de suite. */
+.js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 0.55s ease-out, transform 0.55s cubic-bezier(.2,.7,.2,1); transition-delay: var(--reveal-delai, 0s); }
+.js [data-reveal].vu { opacity: 1; transform: none; }
+/* La photo coupée des sections produit glisse doucement en place : le cadre monte, l'image se pose. */
+.js [data-reveal='glisse'] { transform: translateY(30px); transition-duration: 0.6s; }
+.js [data-reveal='glisse'] img { transform: scale(1.06); transition: transform 0.6s cubic-bezier(.2,.7,.2,1); transition-delay: var(--reveal-delai, 0s); }
+.js [data-reveal='glisse'].vu img { transform: none; }
+/* Ancien rideau des aplats : gardé pour la page immersive. */
+.js [data-reveal='rideau'] { opacity: 1; transform: none; clip-path: inset(7% 0 0 0); transition: clip-path 0.9s cubic-bezier(.6,0,.2,1); }
+.js [data-reveal='rideau'].vu { clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal], .js [data-reveal='rideau'], .js [data-reveal='glisse'] img { opacity: 1; transform: none; clip-path: none; transition: none; }
+}
+
+/* Mouvement GSAP : seulement pour la page immersive (src/scripts/motion-immersif.ts).
+   L'accueil n'utilise plus GSAP depuis la refonte (étape E) : CSS et IntersectionObserver.
+   intro-attente : posée dans <head> le temps que l'introduction démarre (2,5 s au plus).
+   motion-gsap : GSAP a pris la main ; les apparitions CSS ci-dessus sont neutralisées. */
+html.intro-attente [data-intro] { visibility: hidden; }
+html.motion-gsap [data-reveal], html.motion-gsap [data-reveal='rideau'] { opacity: 1; transform: none; clip-path: none; transition: none; }
+/* Masques des lignes de titre (SplitText) : de l'air pour les accents et le Й, sans décaler la mise en page. */
+.ds-ligne-mask { padding-block: 0.16em 0.08em; margin-block: -0.16em -0.08em; }
+
+/* Micro-interactions : la flèche des boutons et des liens avance légèrement au survol. */
+.btn > span[aria-hidden='true'], .lien > span[aria-hidden='true'] { display: inline-block; transition: transform 0.3s cubic-bezier(.2,.7,.2,1); }
+@media (hover: hover) {
+  .btn:hover > span[aria-hidden='true'], .lien:hover > span[aria-hidden='true'] { transform: translateX(4px); }
+}

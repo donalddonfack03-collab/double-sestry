@@ -4,7 +4,8 @@ import { Image } from 'astro:assets';
 import Mark from './Mark.astro';
 import type { ImageMetadata } from 'astro';
 
-const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}', { eager: true });
+// Les visuels générés (catalogue-*) et les photos où l'on voit le visage des sœurs (soeurs, sac) restent sur le disque mais ne sont jamais publiés.
+const photos = import.meta.glob<{ default: ImageMetadata }>(['../assets/photos/*.{jpg,jpeg,png,webp}', '!../assets/photos/{catalogue-*,soeurs.*,sac.*}'], { eager: true });
 
 interface Props {
   /** Nom du fichier dans src/assets/photos/ */
@@ -42,7 +43,7 @@ const src = photo ? photos[`../assets/photos/${photo}`]?.default : undefined;
   .hex--photo { background: var(--alveole); }
   .hex--miel { background: var(--miel); color: var(--on-miel); }
   .hex--alveole { background: var(--alveole); color: var(--choco); }
-  .hex--choco { background: var(--choco); color: var(--on-choco); }
+  .hex--choco { background: var(--plein-bg); color: var(--plein-fg); }
   .hex span {
     font-family: var(--font-display);
     font-weight: var(--display-weight);

@@ -7,7 +7,8 @@ import Mark from './Mark.astro';
 import { t, path, type Lang } from '../i18n/ui';
 import { prix, trouver, type Produit } from '../data/produits';
 
-const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}', { eager: true });
+// Les visuels générés (catalogue-*) et les photos où l'on voit le visage des sœurs (soeurs, sac) restent sur le disque mais ne sont jamais publiés.
+const photos = import.meta.glob<{ default: ImageMetadata }>(['../assets/photos/*.{jpg,jpeg,png,webp}', '!../assets/photos/{catalogue-*,soeurs.*,sac.*}'], { eager: true });
 const img = (f?: string) => (f ? photos[`../assets/photos/${f}`]?.default : undefined);
 
 interface Props { lang: Lang; produit: Produit; loading?: 'lazy' | 'eager'; badge?: string }
@@ -79,9 +80,9 @@ const autres = unite ? p.formats.filter((f, i) => i !== addIdx && f.prix !== nul
   .pic {
     position: relative; display: block;
     aspect-ratio: 1;
-    border-radius: 6px;
+    border-radius: var(--radius);
     overflow: hidden;
-    background: var(--alveole);
+    background: var(--creme-2);
   }
   .pic :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(.2,.7,.2,1); }
   .tile:hover .pic :global(img) { transform: scale(1.04); }
@@ -93,7 +94,7 @@ const autres = unite ? p.formats.filter((f, i) => i !== addIdx && f.prix !== nul
   .collage :global(img) { min-height: 0; }
   .flat { height: 100%; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 20px; text-align: center; }
   .flat span { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--step-2); line-height: 1.1; color: var(--choco); text-wrap: balance; }
-  .pic--sucre { background: var(--peche); }
+  .pic--sucre { background: var(--creme-2); }
   .pic--surCommande { background: var(--miel); }
   .pic--surCommande .flat span { color: var(--on-miel); }
   .badge {
@@ -102,21 +103,22 @@ const autres = unite ? p.formats.filter((f, i) => i !== addIdx && f.prix !== nul
     font-size: 0.74rem; font-weight: 800; letter-spacing: 0.04em;
     padding: 5px 10px; border-radius: 4px;
   }
-  .badge--deal { left: auto; right: 12px; background: #c8372d; color: #fff; }
+  .badge--deal { left: auto; right: 12px; background: var(--danger); color: var(--on-danger); }
   .txt {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'h h' 'a a' 'p b' 'k k';
     column-gap: 10px; row-gap: 4px; align-content: start; min-width: 0;
   }
   h3 { grid-area: h; font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.55rem); color: var(--choco); line-height: 1.15; }
+  :global(html[lang='ru']) h3 { font-weight: 600; }
   h3 a { text-decoration: none; color: inherit; }
   h3 a::after { content: ''; position: absolute; inset: 0; }
   .tile { position: relative; }
   h3 a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; }
   .acc { grid-area: a; color: var(--muted); font-size: 0.92rem; line-height: 1.35; }
-  .price { grid-area: p; align-self: center; margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px; color: var(--choco); font-variant-numeric: tabular-nums; }
+  .price { grid-area: p; align-self: center; margin-top: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px; color: var(--miel-ink); font-variant-numeric: tabular-nums; }
   .price small { font-size: 0.8rem; font-weight: 650; margin-right: 3px; color: var(--muted); }
-  .price b { font-size: 1.6rem; font-weight: 850; line-height: 1; letter-spacing: -0.02em; }
-  .price .cur { font-weight: 800; font-size: 0.95rem; }
+  .price b { font-size: 1.5rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .price .cur { font-weight: 700; font-size: 0.95rem; }
   .price .unit { margin-left: 5px; font-size: 0.92rem; font-weight: 650; color: var(--ink); }
   .packs { grid-area: k; font-size: 0.84rem; color: var(--muted); font-variant-numeric: tabular-nums; }
   .price s { margin-left: 8px; color: var(--muted); font-size: 0.85rem; }
@@ -124,13 +126,14 @@ const autres = unite ? p.formats.filter((f, i) => i !== addIdx && f.prix !== nul
   .add {
     grid-area: b; align-self: center; margin-top: 8px; position: relative; z-index: 1;
     display: inline-flex; align-items: center; gap: 7px;
-    background: var(--choco); color: var(--on-choco); border: 0; cursor: pointer;
-    font: inherit; font-weight: 750; font-size: 0.88rem; text-decoration: none;
-    padding: 9px 14px; border-radius: 999px; transition: transform 0.15s ease, background-color 0.15s;
+    background: var(--action-bg); color: var(--action-fg); border: 0; box-shadow: inset 0 0 0 1.5px var(--action-bord); cursor: pointer;
+    font: inherit; font-weight: 700; font-size: 0.9rem; text-decoration: none;
+    min-height: 44px; padding: 0 16px; border-radius: 999px; transition: transform 0.15s ease, background-color 0.15s;
   }
-  .add:hover { background: var(--miel); color: var(--on-miel); }
+  .add:hover { background: var(--action-hover-bg); color: var(--action-hover-fg); }
+  .add:active { background: var(--action-active-bg); color: var(--action-fg); }
   .add svg { width: 18px; height: 18px; }
   .add--ghost { background: transparent; color: var(--choco); box-shadow: inset 0 0 0 1.5px var(--choco); }
   .add:global(.pop) { animation: pop 0.35s ease; }
-  @keyframes pop { 40% { transform: scale(1.12); } }
+  @keyframes pop { 40% { transform: scale(1.05); } }
 </style>

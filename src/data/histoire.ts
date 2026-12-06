@@ -48,8 +48,8 @@ export const chapitres: Chapitre[] = [
   {
     titre: { fr: 'La rigueur du labo, la chaleur de la maison', ru: 'Точность лаборатории, тепло дома' },
     texte: {
-      fr: 'Étudiantes en biologie, elles cuisinent comme on travaille au laboratoire : chaque portion est pesée, chaque boîte est datée, et rien ne reste plus de deux jours au frais. Le reste vient de la maison : la recette, le goût, et votre prénom écrit à la main sur le sac.',
-      ru: 'Как настоящие биологи, они готовят так, как работают в лаборатории: каждая порция взвешена, на каждой коробке дата, и ничего не хранится дольше двух дней. Всё остальное — из дома: рецепт, вкус и ваше имя, написанное от руки на пакете.',
+      fr: 'Étudiantes en biologie, elles cuisinent comme on travaille au laboratoire : chaque portion est pesée, chaque boîte est datée, et rien ne reste plus de deux jours au frais. Le reste vient de la maison : la recette, le goût, et un sac personnalisé pour chaque commande.',
+      ru: 'Как настоящие биологи, они готовят так, как работают в лаборатории: каждая порция взвешена, на каждой коробке дата, и ничего не хранится дольше двух дней. Всё остальное — из дома: рецепт, вкус и персональный пакет для каждого заказа.',
     },
   },
 ];
@@ -83,10 +83,10 @@ export const promesses: { titre: T; texte: T }[] = [
     },
   },
   {
-    titre: { fr: 'Votre prénom sur le sac', ru: 'Ваше имя на пакете' },
+    titre: { fr: 'Votre sac personnalisé', ru: 'Ваш персональный пакет' },
     texte: {
-      fr: 'On écrit « Bon appétit » et votre prénom à la main sur chaque commande. Vous savez qui a cuisiné pour vous.',
-      ru: 'На каждом заказе мы от руки пишем «Приятного аппетита» и ваше имя. Вы знаете, кто готовил для вас.',
+      fr: 'Chaque commande part dans un sac personnalisé, avec « Bon appétit » écrit à la main. Vous savez qui a cuisiné pour vous.',
+      ru: 'Каждый заказ уходит в персональном пакете с надписью «Приятного аппетита», сделанной от руки. Вы знаете, кто готовил для вас.',
     },
   },
 ];

@@ -1,46 +1,93 @@
 ---
+// Accueil — direction C « La douceur a du caractère » (refonte, décembre 2026).
+// Rythme : hero rose (audacieux) → carte crème (calme) → histoire cacao (audacieux)
+//          → livraison crème (calme) → avis (calme) → frise (pause) → dernier appel rose (audacieux).
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Tuile from '../../components/Tuile.astro';
-import { langPaths, t, path, type Lang } from '../../i18n/ui';
-import { marque, retrait, lienWhatsApp, messageBox, parcours, reponse } from '../../data/infos';
-import { trouver, type Produit } from '../../data/produits';
-import { accroche, promesses } from '../../data/histoire';
+import Mark from '../../components/Mark.astro';
+import { langPaths, path, type Lang } from '../../i18n/ui';
+import { marque, retrait, parcours } from '../../data/infos';
+import { trouver, prix, type Produit } from '../../data/produits';
+import { accroche } from '../../data/histoire';
 import { avis, moyenne, nombreNotes } from '../../data/avis';
-import AvisListe from '../../components/AvisListe.astro';
-import Etoiles from '../../components/Etoiles.astro';
 import { etablissement } from '../../lib/schema';
-import table from '../../assets/photos/table.jpg';
-import sac from '../../assets/photos/sac.jpg';
-import soeursPhoto from '../../assets/photos/soeurs.jpg';
-import boxBurgers from '../../assets/photos/box-burgers.jpg';
-import boxMix from '../../assets/photos/box-mix.jpg';
-import gateauCitron from '../../assets/photos/gateau-citron.jpg';
+import { visuel, type Visuel } from '../../data/visuels';
+import heroSestry from '../../assets/produits/la-sestry-detouree.png';
+import trio from '../../assets/photos/trio.jpg';
+// Photo de mains (recadrage de sac.jpg sous le visage) : les sœurs ne montrent jamais leur visage.
+import mainsPhoto from '../../assets/photos/mains-sacs.jpg';
+import livSac from '../../assets/photos/livraison-sac.jpg';
+import livTrio from '../../assets/photos/livraison-trio.jpg';
+import livPastels from '../../assets/photos/livraison-pastels-panier.jpg';
+import livChocoVert from '../../assets/photos/livraison-choco-vert.jpg';
 
 export const getStaticPaths = langPaths;
 const lang = Astro.params.lang as Lang;
 const fr = lang === 'fr';
-const produitsPhares = ['la-sestry', 'la-choco', 'lotus', 'pastels', 'bissap'].map(trouver).filter((p): p is Produit => !!p);
-const formules = ['grande-faim', 'douceur-complete', 'mini-douceur'].map(trouver).filter((p): p is Produit => !!p);
-const badges: Record<string, { fr: string; ru: string }> = {
-  'la-sestry': { fr: 'Signature', ru: 'Фирменный' },
-};
+const L = (f: string, r: string) => (fr ? f : r);
 
-// L'expérience client : les trois promesses de la maison, et une vraie personne au bout du fil.
-const [frais, pareil, prenom] = promesses;
-const experience = [
-  prenom,
-  frais,
-  pareil,
-  {
-    titre: { fr: 'Une vraie personne vous répond', ru: 'Вам отвечает живой человек' },
-    texte: {
-      fr: `Ria ou Emma, sur WhatsApp, en français ou en russe. ${reponse.fr}`,
-      ru: `Рия или Эмма — в WhatsApp, по-русски или по-французски. ${reponse.ru}`,
-    },
-  },
+// ---------- La carte : tous les produits en vente, avec leurs vrais prix ----------
+// Emplacement « détourée » de chaque produit (src/assets/produits/), photo actuelle en attendant.
+type Fiche = { p: Produit; v: Visuel; alt: string; famille: string };
+const familles = { sale: L('Salé', 'Солёное'), sucre: L('Sucré', 'Сладкое'), boisson: L('Boisson', 'Напиток') };
+const fiche = (slug: string, famille: string): Fiche | null => {
+  const p = trouver(slug);
+  const v = visuel(slug, 'detouree');
+  return p && p.disponible && v ? { p, v, famille, alt: p.photoAlt?.[lang] ?? p.nom[lang] } : null;
+};
+const carte = [
+  fiche('la-sestry', familles.sale),
+  fiche('pastels', familles.sale),
+  fiche('la-choco', familles.sucre),
+  fiche('lotus', familles.sucre),
+  fiche('bissap', familles.boisson),
+].filter((x): x is Fiche => !!x);
+
+// ---------- Doux dedans : un moment par produit vedette (emplacement « coupée ») ----------
+const altProvisoire: Record<string, string> = {
+  'la-sestry': L('Crêpes La Sestry dans une assiette, avec une bouteille de bissap', 'Блины La Sestry на тарелке с бутылкой биссапа'),
+};
+const altCoupee: Record<string, string> = {
+  'la-sestry': L('Une crêpe La Sestry coupée : poulet épicé et cheddar fondu à l’intérieur', 'Разрезанный блин La Sestry: острая курица и расплавленный чеддер внутри'),
+  pastels: L('Un pastel coupé : la garniture de poulet aux oignons et au poivron', 'Разрезанный пастель: начинка из курицы с луком и перцем'),
+  'la-choco': L('Une spirale de La Choco coupée : le chocolat-noisette à l’intérieur', 'Разрезанный рулетик La Choco: шоколадно-ореховая паста внутри'),
+};
+const dedans = [
+  { slug: 'la-sestry', titre: L('Le fromage fond à l’intérieur.', 'Сыр плавится внутри.'), phrase: L('Du poulet épicé cuit maison, une cuillère de sauce et une tranche de cheddar, dans une crêpe pliée en enveloppe puis repassée à la poêle.', 'Острая домашняя курица, ложка соуса и ломтик чеддера в блине, который мы складываем конвертом и ещё раз обжариваем.') },
+  { slug: 'pastels', titre: L('Croustillants dehors, fondants dedans.', 'Хрустящие снаружи, сочные внутри.'), phrase: L('Une pâte faite à la main, garnie de poulet assaisonné aux oignons, au poivron et aux épices.', 'Тесто ручной работы, начинка из курицы с луком, перцем и специями.') },
+  { slug: 'la-choco', titre: L('Chocolat-noisette, en spirales.', 'Шоколад и орех, рулетиками.'), phrase: L('On la tartine de pâte chocolat-noisette, on la roule, on la laisse prendre au frais, puis on la coupe en spirales.', 'Намазываем шоколадно-ореховой пастой, сворачиваем, даём застыть в холодильнике и режем на рулетики.') },
+].flatMap((m) => {
+  const p = trouver(m.slug);
+  const v = visuel(m.slug, 'coupee');
+  if (!p || !p.disponible || !v) return [];
+  const alt = v.definitif ? altCoupee[m.slug] : altProvisoire[m.slug] ?? p.photoAlt?.[lang] ?? p.nom[lang];
+  return [{ ...m, p, v, alt }];
+});
+const formules = ['grande-faim', 'douceur-complete', 'mini-douceur'].map(trouver).filter((p): p is Produit => !!p && p.disponible);
+const gateaux = trouver('gateaux');
+const box = trouver('box-anniversaire');
+
+/** Le prix le plus bas connu, son index et son libellé. */
+function depart(p: Produit) {
+  const connus = p.formats.map((f, i) => ({ f, i })).filter((x) => x.f.prix !== null);
+  const min = connus.reduce((a, b) => (b.f.prix! < a.f.prix! ? b : a));
+  const autres = connus.filter((x) => x.i !== min.i);
+  return { prix: min.f.prix!, idx: min.i, libelle: min.f.libelle[lang], autres };
+}
+
+// ---------- Les commandes telles qu'elles arrivent ----------
+const galerie = [
+  { src: livSac, cls: 'g1', alt: L('Sac kraft écrit à la main : « Bonne Dégustation », « Мой любимый », « Спасибо ! »', 'Крафт-пакет с надписями от руки: «Bonne Dégustation», «Мой любимый», «Спасибо!»'), legende: L('Un sac personnalisé pour chaque commande.', 'Персональный пакет для каждого заказа.') },
+  { src: livTrio, cls: 'g2', alt: L('Crêpes salées, pastels et bouteille de bissap dans leurs boîtes de livraison', 'Солёные блины, пастели и бутылка биссапа в коробках для доставки') },
+  { src: livPastels, cls: 'g3', alt: L('Deux boîtes de pastels ouvertes dans un panier en osier', 'Две открытые коробки пастелей в плетёной корзине') },
+  { src: livChocoVert, cls: 'g4', alt: L('Deux crêpes roulées, nappées de chocolat et d’un filet vert, dans leur boîte de livraison', 'Два свёрнутых блина с шоколадной и зелёной глазурью в коробке для доставки') },
 ];
 
+// ---------- Les avis : uniquement les vrais messages ----------
+// La plus belle citation en grand, puis les autres. On ne met en avant que les avis qui ont un vrai contenu
+// (« Oui, bien sûr. » reste sur la page Avis).
+const avisContenu = avis.filter((a) => a.texte.fr.length > 40);
+const [avisVedette, ...avisAutres] = avisContenu;
 const etapes = parcours.map((e) => ({ t: e.titre[lang], d: e.texte[lang] }));
 ---
 <Base
@@ -51,284 +98,530 @@ const etapes = parcours.map((e) => ({ t: e.titre[lang], d: e.texte[lang] }));
     ? 'Crêpes, pastels et bissap faits maison par deux sœurs de Pointe-Noire, à Briansk. Le week-end, sur commande, retrait devant la cité.'
     : 'Блины, пастели и биссап от двух сестёр из Пуэнт-Нуара, в Брянске. По выходным, под заказ, выдача у общежития.'}
 >
-  <!-- 1. Accueil : la photo et une promesse en très grand -->
-  <section class="hero">
-    <div class="hero__pic">
-      <Image src={table} alt={fr ? 'Plateau de crêpes salées, de pastels et de crêpes au chocolat avec du bissap' : 'Поднос: солёные блины, пастели, шоколадные блины и биссап'} widths={[480, 720, 1000, 1254]} sizes="(max-width: 860px) 100vw, 50vw" loading="eager" fetchpriority="high" format="webp" quality={82} />
-    </div>
-    <div class="hero__text">
-      <p class="hero__eyebrow">{fr ? 'Fait maison' : 'Домашняя кухня'} · {marque.ville[lang]}</p>
-      <h1>
-        {fr ? 'La semaine est chargée.' : 'Будни трудные.'}
-        <em>{fr ? <>Le <span class="nowrap">week-end</span> sera doux.</> : 'Выходные\u00a0— вкусные.'}</em>
+  <!-- 1. HERO — éditorial : grand titre à empattements, une seule assiette détourée posée sur le crème -->
+  <section class="hero" aria-labelledby="hero-titre" data-barre-cache>
+    <div class="hero__texte">
+      <p class="surtitre" data-intro>{L('Fait maison à Briansk', 'Домашняя кухня · Брянск')}</p>
+      <h1 id="hero-titre" class="affiche hero__titre" data-intro>
+        {fr ? <><span>Le week-end</span><span>a meilleur</span><span>goût.</span></> : <><span>У выходных</span><span>особый</span><span>вкус.</span></>}
       </h1>
-      <p class="hero__lead">
-        {fr
-          ? 'Crêpes, pastels et bissap faits sur commande par deux sœurs.'
-          : 'Блины, пастели и биссап под заказ от двух сестёр.'}
-      </p>
-      <div class="cta">
-        <a class="btn btn--miel btn--xl" href="#douceurs">{fr ? 'Choisir mes douceurs' : 'Выбрать вкусное'}</a>
-        <a class="hero__link" href={path(lang, 'carte')}>{t(lang, 'cta.voirCarte')} <span aria-hidden="true">→</span></a>
+      <p class="hero__accroche" data-intro>{L('Offrez-vous un peu de douceur.', 'Подарите себе немного сладкого.')}</p>
+      <div class="hero__actions" data-intro>
+        <a class="btn btn--main btn--xl" href="#carte">{L('Choisir mes douceurs', 'Выбрать вкусное')} <span aria-hidden="true">→</span></a>
+        <p class="hero__faits">{L('Dès 120 ₽ · Retrait samedi et dimanche', 'От 120 ₽ · Выдача в субботу и воскресенье')}</p>
       </div>
-      <p class="hero__facts">{fr ? 'Dès 120 ₽ la crêpe · Retrait samedi et dimanche' : 'Блины от 120 ₽ · Выдача в субботу и воскресенье'}</p>
+    </div>
+    <div class="hero__produit" data-intro>
+      <div class="hero__assiette">
+        <Image src={heroSestry} alt={L('Assiette de quatre crêpes La Sestry dorées, pliées en carré', 'Тарелка с четырьмя золотистыми блинами La Sestry, сложенными квадратиком')} widths={[480, 640, 820, 965]} sizes="(max-width: 860px) min(88vw, 460px), min(46vw, 640px)" loading="eager" fetchpriority="high" format="webp" quality={76} />
+      </div>
     </div>
   </section>
 
-  <!-- 2. Toute l'offre d'un coup d'œil : une couleur par produit -->
-  <section class="wrap section" id="douceurs">
-    <div class="titre">
-      <h2>{fr ? 'Choisissez votre douceur' : 'Выберите своё вкусное'}</h2>
-      <a class="more" href={path(lang, 'carte')}>{fr ? 'Toute la carte' : 'Всё меню'} <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="grille">
-      {produitsPhares.map((p, i) => <Tuile lang={lang} produit={p} taille={i === 0 ? 'grande' : 'normale'} badge={badges[p.slug]?.[lang]} loading={i === 0 ? 'eager' : 'lazy'} />)}
-    </div>
-  </section>
-
-  <!-- 3. Les formules -->
-  <section class="wrap" id="formules">
-    <div class="titre">
-      <h2>{fr ? 'Les formules' : 'Наборы'}</h2>
-    </div>
-    <div class="formules">
-      {formules.map((p) => <Tuile lang={lang} produit={p} taille="formule" />)}
-    </div>
-  </section>
-
-  <!-- 4. L'expérience client -->
-  <section class="wrap section experience" id="experience">
-    <div class="experience__pic">
-      <Image src={sac} alt={fr ? 'Deux sacs de commande avec « Bon appétit » et le prénom du client écrits à la main' : 'Два пакета с заказами, на которых от руки написано «Приятного аппетита» и имя клиента'} widths={[400, 640, 800]} sizes="(max-width: 860px) 100vw, 40vw" format="webp" quality={80} />
-    </div>
-    <div class="experience__txt">
-      <p class="eyebrow">{fr ? 'Commander chez nous' : 'Заказ у нас'}</p>
-      <h2>{fr ? 'Une commande préparée comme pour la famille.' : 'Заказ, приготовленный как для своих.'}</h2>
-      <p class="experience__lead">
-        {fr
-          ? 'Pas de stock, pas de vitrine : chaque commande est préparée pour une personne, avec son prénom.'
-          : 'Никаких запасов и витрин: каждый заказ готовится для конкретного человека — с его именем.'}
+  <!-- 2. LA CARTE — une liste éditoriale, calme : photo, nom, description, prix, « Ajouter » -->
+  <section class="carte wrap" id="carte" aria-labelledby="carte-titre">
+    <header class="tete tete--ligne" data-reveal>
+      <div>
+        <p class="surtitre">{L('La carte du week-end', 'Меню выходных')}</p>
+        <h2 id="carte-titre" class="affiche tete__titre">{L('À chacun sa douceur.', 'Каждому — своё вкусное.')}</h2>
+      </div>
+      <p class="tete__txt">
+        {L('Une seule pâte, des garnitures préparées la veille, et rien en vitrine : tout est cuisiné pour votre commande.', 'Одно тесто, начинки готовим накануне, никаких витрин: всё готовится под ваш заказ.')}
+        <a class="lien" href={path(lang, 'carte')}>{L('Toute la carte', 'Всё меню')} <span aria-hidden="true">→</span></a>
       </p>
-      <ul class="experience__liste">
-        {experience.map((e) => (
-          <li><h3>{e.titre[lang]}</h3><p>{e.texte[lang]}</p></li>
+    </header>
+
+    <ul class="menu" role="list">
+      {carte.map(({ p, v, alt, famille }) => {
+        const d = depart(p);
+        const lien = path(lang, `carte/${p.slug}`);
+        return (
+          <li class="plat" data-reveal>
+            <a class:list={['plat__photo', v.definitif && 'plat__photo--detouree']} href={lien} tabindex="-1" aria-hidden="true">
+              <Image src={v.src} alt={alt} widths={[200, 320, 480]} sizes="(max-width: 640px) 104px, 200px" format="webp" quality={78} />
+            </a>
+            <div class="plat__texte">
+              <p class="plat__famille">{famille}</p>
+              <h3 class="plat__nom"><a href={lien}>{p.nom[lang]}</a></h3>
+              <p class="plat__acc">{p.accroche[lang]}</p>
+              {d.autres.length > 0 && (
+                <p class="plat__packs">{d.autres.map((x) => <span>{x.f.libelle[lang]} · {prix(x.f.prix!)}</span>)}</p>
+              )}
+            </div>
+            <div class="plat__achat">
+              <p class="plat__prix"><b>{prix(d.prix)}</b> <small>{fr ? d.libelle : `за ${d.libelle}`}</small></p>
+              <button type="button" class="ajout" data-add={p.slug} data-f={d.idx} aria-label={`${L('Ajouter au panier', 'В корзину')} : ${p.nom[lang]}`}>
+                {L('Ajouter', 'В корзину')} <span aria-hidden="true">+</span>
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- 3. DOUX DEDANS — un moment par produit vedette, la photo coupée qui montre l'intérieur -->
+  <section class="dedans" aria-labelledby="dedans-titre">
+    <div class="wrap">
+      <h2 id="dedans-titre" class="surtitre dedans__surtitre" data-reveal>{L('Doux dedans', 'Нежное внутри')}</h2>
+      {dedans.map(({ p, v, alt, titre, phrase }, i) => {
+        const d = depart(p);
+        return (
+          <article class:list={['moment', i % 2 === 1 && 'moment--inverse']} aria-labelledby={`moment-${p.slug}`}>
+            <div class="moment__photo" data-reveal="glisse">
+              <Image src={v.src} alt={alt} widths={[480, 720, 1000]} sizes="(max-width: 860px) 92vw, 52vw" format="webp" quality={80} />
+            </div>
+            <div class="moment__texte" data-reveal>
+              <p class="moment__nom"><a href={path(lang, `carte/${p.slug}`)}>{p.nom[lang]}</a></p>
+              <h3 id={`moment-${p.slug}`} class="affiche moment__titre">{titre}</h3>
+              <p class="moment__phrase">{phrase}</p>
+              <div class="moment__achat">
+                <p class="plat__prix"><b>{prix(d.prix)}</b> <small>{fr ? d.libelle : `за ${d.libelle}`}</small></p>
+                <button type="button" class="ajout" data-add={p.slug} data-f={d.idx} aria-label={`${L('Ajouter au panier', 'В корзину')} : ${p.nom[lang]}`}>
+                  {L('Ajouter', 'В корзину')} <span aria-hidden="true">+</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 4. LES FORMULES — sur fond chocolat, texte crème, prix en miel -->
+  <section class="formules-zone" aria-labelledby="formules-titre">
+    <div class="wrap formules">
+      <div class="formules__photo" data-reveal>
+        <Image src={trio} alt={L('La table du week-end : crêpes La Sestry, La Choco, pastels et un verre de bissap', 'Стол выходного дня: блины La Sestry, La Choco, пастели и стакан биссапа')} widths={[480, 720, 960]} sizes="(max-width: 860px) 92vw, 40vw" format="webp" quality={76} />
+      </div>
+      <div class="formules__liste" data-reveal>
+        <p class="surtitre">{L('Les formules', 'Наборы')}</p>
+        <h2 id="formules-titre" class="affiche formules__titre">{L('Un peu de tout, un peu moins cher.', 'Всего понемногу — чуть дешевле.')}</h2>
+        <ul role="list">
+          {formules.map((p) => {
+            const d = depart(p);
+            const plusieurs = p.formats.length > 1;
+            return (
+              <li class="formule">
+                <div>
+                  <h3><a href={path(lang, `carte/${p.slug}`)}>{p.nom[lang]}</a></h3>
+                  <p>{p.accroche[lang]}</p>
+                </div>
+                <p class="formule__prix">{plusieurs && <small>{L('dès', 'от')}</small>} <b>{prix(d.prix)}</b></p>
+                <button type="button" class="ajout"
+                  {...(p.choixObligatoire ? { 'data-choose': p.slug } : { 'data-add': p.slug, 'data-f': d.idx })}
+                  aria-label={`${p.choixObligatoire ? L('Choisir la version', 'Выбрать вариант') : L('Ajouter au panier', 'В корзину')} : ${p.nom[lang]}`}>
+                  {p.choixObligatoire ? L('Choisir', 'Выбрать') : L('Ajouter', 'В корзину')} <span aria-hidden="true">+</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <p class="formules__sur">
+          <span>{L('Sur commande, 48 h à l’avance :', 'Под заказ, за 48 часов:')}</span>
+          {gateaux?.disponible && <a class="lien" href={path(lang, 'carte/gateaux')}>{gateaux.nom[lang]} {L('dès', 'от')} {prix(gateaux.formats[0].prix!)}</a>}
+          {box?.disponible && <a class="lien" href={path(lang, 'carte/box-anniversaire')}>{box.nom[lang]}</a>}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. NOTRE HISTOIRE — éditoriale : grand titre, photo de mains, citation mise en avant -->
+  <section class="histoire wrap" aria-labelledby="histoire-titre">
+    <header class="histoire__tete" data-reveal>
+      <p class="surtitre">{L('Notre histoire', 'Наша история')}</p>
+      <h2 id="histoire-titre" class="affiche histoire__titre">
+        {fr ? <><span>Deux sœurs. Une passion.</span><span class="accent">Beaucoup de douceur.</span></> : <><span>Две сестры. Одна страсть.</span><span class="accent">Много нежности.</span></>}
+      </h2>
+    </header>
+    <figure class="histoire__photo" data-reveal>
+      <Image src={mainsPhoto} alt={L('Deux mains tiennent deux sacs de commande en kraft, avec « Bon appétit » écrit à la main', 'Руки держат два крафт-пакета с заказами, на которых от руки написано «Приятного аппетита»')} widths={[480, 720, 1000]} sizes="(max-width: 860px) 92vw, 50vw" format="webp" quality={80} />
+    </figure>
+    <div class="histoire__texte" data-reveal>
+      <p class="histoire__p">{accroche.texte[lang]}</p>
+      <blockquote class="histoire__citation">
+        <p>{L('« Vous mangez ce qu’on servirait à notre propre famille. »', '«Вы едите то, что мы подали бы своей семье».')}</p>
+        <footer>{L('Ria & Emma', 'Рия и Эмма')}</footer>
+      </blockquote>
+      <a class="lien" href={path(lang, 'histoire')}>{L('Lire leur histoire', 'Читать их историю')} <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- 4. COMME À LA LIVRAISON — vraies commandes -->
+  <section class="livraison wrap" aria-labelledby="livraison-titre">
+    <header class="tete tete--ligne" data-reveal>
+      <h2 id="livraison-titre" class="affiche tete__titre">{L('Comme à la livraison.', 'Так выглядит доставка.')}</h2>
+      <p class="tete__txt">{L('Pas de photo de studio : voici des commandes telles qu’elles partent, chacune dans son sac personnalisé.', 'Без студийных фото: вот заказы такими, какими они уходят к вам, — каждый в персональном пакете.')}</p>
+    </header>
+    <div class="galerie">
+      {galerie.map((g) => (
+        <figure class:list={['galerie__item', g.cls]} data-reveal>
+          <Image src={g.src} alt={g.alt} widths={[360, 560, 820]} sizes={g.cls === 'g1' ? '(max-width: 760px) 92vw, 40vw' : '(max-width: 760px) 46vw, 26vw'} format="webp" quality={78} />
+          {g.legende && <figcaption>{g.legende}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <!-- 7. LES AVIS — la plus belle citation en grand, puis les autres -->
+  <section class="avis-zone" aria-labelledby="avis-titre">
+    <div class="wrap avis">
+      <header class="avis__tete" data-reveal>
+        <p class="surtitre">{L('Ils ont goûté', 'Уже попробовали')}</p>
+        <h2 id="avis-titre" class="sr-only">{L('Les mots de nos clients', 'Слова наших клиентов')}</h2>
+        <p class="avis__source">
+          {L('Messages reçus sur WhatsApp après livraison.', 'Сообщения в WhatsApp после получения заказа. Перевод с французского.')}
+          {nombreNotes > 0 && <> <b class="avis__note">{String(moyenne).replace('.', ',')}/5</b> {L(`sur ${nombreNotes} notes`, `по ${nombreNotes} оценкам`)}.</>}
+        </p>
+      </header>
+      {avisVedette && (
+        <figure class="avis__vedette" data-reveal>
+          <blockquote>« {avisVedette.texte[lang]} »</blockquote>
+          <figcaption><b>{avisVedette.prenom}</b>{avisVedette.contexte && <span>{avisVedette.contexte[lang]}</span>}</figcaption>
+        </figure>
+      )}
+      <ul class="avis__liste" role="list">
+        {avisAutres.map((a) => (
+          <li data-reveal>
+            <blockquote>« {a.texte[lang]} »</blockquote>
+            <p><b>{a.prenom || L('Client', 'Клиент')}</b>{a.contexte && <span>{a.contexte[lang]}</span>}</p>
+          </li>
         ))}
       </ul>
+      <a class="lien" href={path(lang, 'avis')}>{L(`Lire les ${avis.length} avis`, `Все отзывы (${avis.length})`)} <span aria-hidden="true">→</span></a>
     </div>
   </section>
 
-  <!-- 4 bis. Ce que disent les clients (vrais messages WhatsApp) -->
-  <section class="wrap section avis" id="avis">
-    <div class="avis__head">
-      <p class="eyebrow">{fr ? 'Ils ont goûté' : 'Уже попробовали'}</p>
-      <h2>{fr ? 'Ce qu’ils nous ont écrit.' : 'Что нам написали.'}</h2>
-      {nombreNotes > 0 && (
-        <p class="avis__score"><Etoiles note={moyenne} lang={lang} taille="1.3rem" /> <b>{String(moyenne).replace('.', ',')}/5</b></p>
-      )}
-      <p class="avis__note">
-        {fr
-          ? 'Extraits de messages reçus sur WhatsApp après livraison.'
-          : 'Отрывки из сообщений в WhatsApp после получения заказа. Перевод с французского.'}
-      </p>
+  <!-- 8. COMMENT COMMANDER — 4 étapes, en ligne sur ordinateur, en colonne sur téléphone -->
+  <section class="frise-zone" aria-labelledby="frise-titre">
+    <div class="wrap">
+      <header class="frise__tete" data-reveal>
+        <p class="surtitre">{L('Du panier au sac', 'От корзины до пакета')}</p>
+        <h2 id="frise-titre" class="affiche frise__titre">{L('Comment commander', 'Как заказать')}</h2>
+      </header>
+      <ol class="frise" role="list">
+        {etapes.map((e, i) => (
+          <li data-reveal>
+            <span class="frise__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{e.t}</h3>
+            <p>{e.d}</p>
+          </li>
+        ))}
+      </ol>
     </div>
-    <AvisListe avis={avis.slice(0, 3)} lang={lang} />
-    <a class="more" href={path(lang, 'avis')}>{fr ? `Voir tous les avis (${avis.length}) →` : `Все отзывы (${avis.length}) →`}</a>
   </section>
 
-  <!-- 4 ter. Anniversaires -->
-  <section class="wrap section" id="anniversaires">
-    <div class="anniv">
-      <div class="anniv__pics">
-        <Image class="p1" src={boxBurgers} alt={fr ? 'Box anniversaire : mini-burgers, wraps et mini hot-dogs' : 'Праздничный бокс: мини-бургеры, роллы и мини хот-доги'} widths={[400, 600, 800]} sizes="(max-width: 860px) 60vw, 30vw" format="webp" quality={78} />
-        <Image class="p2" src={boxMix} alt={fr ? 'Box de feuilletés, gâteau marbré et mini-pizzas' : 'Бокс со слойками, мраморным кексом и мини-пиццами'} widths={[300, 500]} sizes="(max-width: 860px) 40vw, 18vw" format="webp" quality={76} />
-        <Image class="p3" src={gateauCitron} alt={fr ? 'Gâteau au citron coupé en tranches' : 'Лимонный кекс, нарезанный ломтиками'} widths={[300, 500]} sizes="(max-width: 860px) 40vw, 18vw" format="webp" quality={76} />
-      </div>
-      <div class="anniv__txt">
-        <p class="eyebrow">{fr ? 'Anniversaires et fêtes' : 'Дни рождения и праздники'}</p>
-        <h2>{fr ? 'La box d’anniversaire, composée par vous.' : 'Праздничный бокс, который собираете вы.'}</h2>
-        <ul class="checks">
-          <li><span>{fr ? 'Vous choisissez les produits : mini-burgers, wraps, mini hot-dogs, pastels, crêpes, feuilletés…' : 'Выбираете блюда: мини-бургеры, роллы, мини хот-доги, пастели, блины, слойки…'}</span></li>
-          <li><span>{fr ? 'Pour le nombre de personnes que vous voulez.' : 'На нужное количество гостей.'}</span></li>
-          <li><span>{fr ? 'Avec le prénom et le message de votre choix.' : 'С именем и надписью на ваш выбор.'}</span></li>
-          <li><span>{fr ? <>Et un gâteau maison si vous voulez : marbré, citron ou yaourt, <b>dès 700 ₽</b>.</> : <>И домашний кекс по желанию: мраморный, лимонный или йогуртовый, <b>от 700 ₽</b>.</>}</span></li>
-        </ul>
-        <p class="anniv__note">{fr ? 'À commander au moins 48 h à l’avance. On vous donne le prix selon votre composition.' : 'Заказ минимум за 48 часов. Цену назовём по вашему составу.'}</p>
-        <div class="cta">
-          <a class="btn btn--main" href={lienWhatsApp(messageBox[lang])} target="_blank" rel="noopener">{fr ? 'Composer ma box sur WhatsApp' : 'Собрать бокс в WhatsApp'}</a>
-          <a class="more" href={path(lang, 'carte/gateaux')}>{fr ? 'Les gâteaux' : 'Кексы'} <span aria-hidden="true">→</span></a>
+  <!-- 9. DERNIER APPEL — aplat chocolat -->
+  <section class="fin plein" aria-labelledby="fin-titre" data-barre-cache>
+    <div class="wrap fin__in" data-reveal>
+      <h2 id="fin-titre" class="affiche fin__titre">{fr ? <><span>Et si on se</span><span>faisait plaisir ?</span></> : <><span>Может,</span><span>побалуем себя?</span></>}</h2>
+      <div class="fin__bas">
+        <div class="fin__action">
+          <a class="btn btn--main btn--xl" href={path(lang, 'carte')}>{L('Voir la carte', 'Смотреть меню')} <span aria-hidden="true">→</span></a>
+          <p class="fin__etat si-ouvert">{L(`Commandes ouvertes jusqu’au ${retrait.finCommandes.fr}.`, `Заказы принимаем до ${retrait.finCommandes.ru}.`)}</p>
+          <p class="fin__etat si-clos">{L('Une envie de dernière minute ? Écrivez-nous, selon disponibilité.', 'Хотите заказать в последний момент? Напишите нам — по наличию.')}</p>
         </div>
+        <p class="fin__sign">
+          <Mark size="64px" />
+          <span><span class="fin__nom">Double Sestry,</span> <span class="signature">{marque.signature}</span></span>
+        </p>
       </div>
-    </div>
-  </section>
-
-  <!-- 5. Comment ça marche -->
-  <section class="wrap section">
-    <div class="titre titre--centre">
-      <p class="eyebrow">{fr ? 'Comment ça marche' : 'Как это работает'}</p>
-      <h2>{fr ? 'Commander en 4 étapes' : 'Заказ в 4 шага'}</h2>
-    </div>
-    <ol class="etapes">
-      {etapes.map((e, i) => (
-        <li>
-          <span class="num" aria-hidden="true">{i + 1}</span>
-          <h3>{e.t}</h3>
-          <p>{e.d}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="forme"><a class="btn btn--ghost" href="#douceurs">{fr ? 'Choisir mes douceurs' : 'Выбрать вкусное'}</a></p>
-  </section>
-
-  <!-- 6. L'histoire -->
-  <section class="histoire">
-    <div class="wrap histoire__grid">
-      <div class="histoire__pic">
-        <Image src={soeursPhoto} alt={fr ? 'Les deux sœurs de Double Sestry, en tablier, dans leur cuisine' : 'Две сестры Double Sestry в фартуках у себя на кухне'} widths={[400, 640, 800]} sizes="(max-width: 860px) 100vw, 40vw" format="webp" quality={82} />
-      </div>
-      <div class="histoire__txt">
-        <p class="eyebrow">{t(lang, 'nav.histoire')}</p>
-        <h2>{accroche.titre[lang]}</h2>
-        <p>{accroche.texte[lang]}</p>
-        <a class="btn btn--ghost" href={path(lang, 'histoire')}>{fr ? 'Lire leur histoire' : 'Читать их историю'}</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. Dernier appel -->
-  <section class="wrap">
-    <div class="band">
-      <div>
-        <h2 class="si-ouvert">{fr ? `Commandes ouvertes jusqu’au ${retrait.finCommandes.fr}.` : `Заказы принимаем до ${retrait.finCommandes.ru}.`}</h2>
-        <h2 class="si-clos">{fr ? 'Une envie de dernière minute ? Écrivez-nous, selon disponibilité.' : 'Хотите заказать в последний момент? Напишите нам — по наличию.'}</h2>
-        <p>{retrait.prevenir[lang]}</p>
-      </div>
-      <a class="btn btn--miel btn--xl" href="#douceurs">{fr ? 'Choisir mes douceurs' : 'Выбрать вкусное'}</a>
     </div>
   </section>
 </Base>
 
 <style>
-  .nowrap { white-space: nowrap; }
-  .cta { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); align-items: center; }
-  .btn--xl { padding: 1.05em 1.7em; font-size: 1.08rem; font-weight: 850; }
-  .more { font-weight: 800; color: var(--choco); text-decoration: none; white-space: nowrap; }
-  .more:hover { text-decoration: underline; }
+  .surtitre { font-size: 0.8rem; font-weight: 750; letter-spacing: 0.18em; text-transform: uppercase; color: var(--choco); display: flex; align-items: center; gap: 12px; }
+  .surtitre::before { content: ''; width: 28px; height: 2px; background: currentColor; flex: none; }
+  .lien { font-weight: 750; color: var(--choco); text-decoration: none; white-space: nowrap; background-image: linear-gradient(var(--accent-trait), var(--accent-trait)); background-size: 100% 2px; background-repeat: no-repeat; background-position: 0 100%; padding-bottom: 2px; transition: background-size 0.25s ease; }
+  .lien:hover { background-size: 0 2px; background-position: 100% 100%; }
+  .btn--xl { padding: 1.1em 1.8em; font-size: 1.04rem; }
 
-  /* 1. Accueil : un grand aplat chocolat et la photo. Les couleurs sont fixes, de jour comme de nuit. */
-  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); min-height: min(86vh, 780px); background: #4a1a0f; color: #fef3e2; }
-  .hero__text {
-    display: grid; gap: var(--space-5); align-content: center; min-width: 0;
-    padding: var(--space-7) clamp(24px, 4vw, 64px) var(--space-7) clamp(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)), 160px);
+  /* ---------- 1. Hero ---------- */
+  /* Composition éditoriale : le titre à gauche déborde légèrement sur l'assiette, posée à droite sur le crème. */
+  .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; background: var(--hero-bg); color: var(--hero-fg); min-height: min(calc(100svh - 72px), 900px); padding-inline: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter))); column-gap: clamp(0px, 1vw, 16px); }
+  .hero__texte { position: relative; z-index: 2; display: grid; gap: clamp(20px, 2.4vw, 32px); padding-block: clamp(40px, 6vw, 96px); }
+  .hero .surtitre { color: var(--accent-ink); }
+  .hero__titre { font-size: var(--step-5); line-height: 0.98; letter-spacing: -0.025em; color: var(--hero-titre); margin-right: -7%; }
+  .hero__titre span { display: block; white-space: nowrap; }
+  :global(html[lang='ru']) .hero__titre { font-size: clamp(2.8rem, 1rem + 6.4vw, 7rem); line-height: 1.06; letter-spacing: -0.01em; margin-right: -10%; }
+  .hero__accroche { font-size: clamp(1.2rem, 1rem + 0.7vw, 1.6rem); font-weight: 400; line-height: 1.4; color: var(--hero-fg); max-width: 32ch; }
+  .hero__actions { display: grid; gap: 14px; justify-items: start; margin-top: 4px; }
+  .hero__faits { font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+  /* L'assiette : vraie photo détourée, cadrée en cercle juste à l'intérieur du bord de l'assiette
+     (le liseré disparaît, et le bord droit du détourage avec), avec une ombre douce. */
+  .hero__produit { position: relative; z-index: 1; display: grid; place-items: center; padding-block: clamp(24px, 4vw, 64px); filter: drop-shadow(0 34px 38px rgb(84 31 18 / 0.2)) drop-shadow(0 8px 12px rgb(84 31 18 / 0.12)); }
+  .hero__assiette { width: min(100%, 640px, calc(100svh - 200px)); aspect-ratio: 1025 / 1019; clip-path: ellipse(48.5% 48.8% at 50.2% 50%); }
+  .hero__assiette :global(img) { width: 100%; height: 100%; display: block; }
+
+  /* Entrée du hero, en CSS au chargement (sans bibliothèque) : le titre se révèle ligne par ligne,
+     le produit monte légèrement et son ombre se forme. Rien ne bouge si « animations réduites ».
+     Seuls transform, opacity et filter sont animés : aucun décalage de mise en page. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .surtitre, .hero__titre span, .hero__accroche, .hero__actions { animation: hero-monte 0.6s cubic-bezier(.2,.7,.2,1) both; }
+    .hero .surtitre { animation-delay: 0.05s; }
+    .hero__titre span:nth-child(1) { animation-delay: 0.12s; }
+    .hero__titre span:nth-child(2) { animation-delay: 0.24s; }
+    .hero__titre span:nth-child(3) { animation-delay: 0.36s; }
+    .hero__accroche { animation-delay: 0.5s; }
+    .hero__actions { animation-delay: 0.6s; }
+    /* L'image elle-même n'est jamais transparente (elle reste l'élément LCP) : elle monte, l'ombre apparaît. */
+    .hero__assiette { animation: hero-produit 0.6s cubic-bezier(.2,.7,.2,1) 0.2s both; }
+    .hero__produit { animation: hero-ombre 0.6s ease-out 0.3s both; }
   }
-  .hero__eyebrow { font-size: 0.82rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #f4c65d; }
-  .hero h1 { color: #fef3e2; font-size: clamp(2.7rem, 0.6rem + 5.2vw, 6rem); line-height: 1; letter-spacing: -0.015em; }
-  .hero h1 em { display: block; font-style: italic; font-weight: 500; color: #f2b247; }
-  .hero__lead { font-size: var(--step-1); max-width: 32ch; line-height: 1.45; }
-  .hero__link { font-weight: 800; text-underline-offset: 0.3em; }
-  .hero__facts { font-size: 0.92rem; font-weight: 650; opacity: 0.85; }
-  .hero__pic { order: 2; position: relative; min-height: 420px; overflow: hidden; }
-  .hero__pic :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+  @keyframes hero-monte { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes hero-produit { from { transform: translateY(28px); } }
+  @keyframes hero-ombre { from { filter: drop-shadow(0 4px 6px rgb(84 31 18 / 0)) drop-shadow(0 1px 2px rgb(84 31 18 / 0)); } }
 
-  /* 2 et 3. Grilles de produits */
-  .titre { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-3); margin-bottom: var(--space-6); }
-  .titre h2 { font-size: clamp(2.2rem, 1.2rem + 3.4vw, 4.2rem); line-height: 1; }
-  .titre--centre { flex-direction: column; align-items: center; text-align: center; }
-  .grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .grille > :global(:first-child) { grid-column: 1 / -1; }
-  .formules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  /* ---------- Têtes de section ---------- */
+  .tete { display: grid; gap: 16px; margin-bottom: clamp(32px, 5vw, 64px); max-width: 860px; }
+  .tete__titre { font-size: clamp(2.8rem, 1.2rem + 5vw, 6.2rem); color: var(--titre); }
+  .tete__txt { font-size: var(--step-1); line-height: 1.5; color: var(--muted); max-width: 52ch; }
+  .tete__txt .lien { margin-left: 6px; }
+  .tete--ligne > div { display: grid; gap: 18px; }
+  .tete--ligne { max-width: none; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 24px 48px; }
 
+  /* ---------- 2. Carte : liste éditoriale ---------- */
+  .carte { padding-block: var(--space-8); }
+  .menu { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .plat { display: grid; grid-template-columns: clamp(120px, 13vw, 184px) minmax(0, 1fr) auto; align-items: center; gap: 0 clamp(20px, 3.4vw, 56px); padding-block: clamp(22px, 2.8vw, 36px); border-bottom: 1px solid var(--line); }
+  .plat__photo { display: block; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius); background: var(--creme-2); }
+  .plat__photo :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2,.7,.2,1); }
+  /* Détourée définitive : posée sur le crème, entière, avec une ombre douce. */
+  .plat__photo--detouree { background: transparent; overflow: visible; }
+  .plat__photo--detouree :global(img) { object-fit: contain; filter: drop-shadow(0 14px 16px rgb(84 31 18 / 0.16)); }
+  @media (hover: hover) { .plat:hover .plat__photo :global(img) { transform: scale(1.04); } }
+  .plat__texte { display: grid; gap: 6px; min-width: 0; max-width: 60ch; }
+  .plat__famille { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent-ink); }
+  .plat__nom { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.7rem, 1.2rem + 1.5vw, 2.6rem); line-height: 1.04; letter-spacing: -0.005em; color: var(--titre); }
+  :global(html[lang='ru']) :is(.plat__nom, .formule h3) { font-weight: 600; }
+  .plat__nom a { color: inherit; text-decoration: none; }
+  .plat__nom a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.12em; }
+  .plat__acc { color: var(--muted); font-size: 1rem; line-height: 1.5; }
+  .plat__packs { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .plat__achat { display: grid; justify-items: end; gap: 12px; }
+  .plat__prix { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--miel-ink); }
+  .plat__prix b { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+  .plat__prix small { font-size: 0.88rem; color: var(--muted); }
 
-  /* 4. Anniversaires */
-  .anniv { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; background: #8a1538; color: #fff0f3; border-radius: 28px; padding: clamp(14px, 3vw, 36px); }
-  .anniv__pics { display: grid; grid-template-columns: 1.25fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; aspect-ratio: 1; }
-  .anniv__pics :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; min-height: 0; }
-  .anniv__pics :global(.p1) { grid-row: span 2; }
-  .anniv__txt { display: grid; gap: var(--space-4); align-content: center; padding: 6px clamp(4px, 2vw, 24px) 10px; }
-  .anniv .eyebrow { color: #ffc9d5; }
-  .anniv h2 { color: #fff0f3; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); }
-  .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  .checks li { display: grid; grid-template-columns: 12px 1fr; gap: 12px; line-height: 1.45; }
-  .checks li::before { content: ''; width: 12px; height: 14px; margin-top: 5px; background: #f4c65d; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-  .anniv__note { font-size: 0.9rem; opacity: 0.85; }
-  .anniv .btn--main { background: #fff0f3; color: #8a1538; }
-  .anniv .more { color: #fff0f3; }
+  /* Le bouton « Ajouter » : le bouton principal du site (chocolat / crème, au survol miel / encre). */
+  .ajout { min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--action-bg); color: var(--action-fg); font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease; }
+  .ajout span { font-size: 1.2em; line-height: 1; }
+  .ajout:hover { background: var(--action-hover-bg); color: var(--action-hover-fg); }
+  .ajout:active { background: var(--action-active-bg); color: var(--action-fg); transform: scale(0.97); }
+  .ajout:disabled { background: var(--off-bg); color: var(--off-fg); cursor: not-allowed; }
+  .ajout:global(.pop) { animation: pop 0.4s ease; }
+  /* Confirmation d'ajout : le bouton prend la couleur de confirmation et affiche une coche. */
+  .ajout:global(.ajoute) { background: var(--confirme-bg); color: var(--confirme-fg); }
+  .ajout :global(.ajoute__ok) { display: inline-block; animation: coche 0.3s cubic-bezier(.2,1.25,.4,1); }
+  @keyframes coche { from { transform: scale(0.4); opacity: 0; } }
+  @keyframes pop { 40% { transform: scale(1.04); background: var(--confirme-bg); color: var(--confirme-fg); } }
 
-  /* 5. Étapes */
-  .etapes { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-  .etapes li { background: #f4c65d; color: #2a1408; border-radius: 22px; padding: clamp(20px, 2.4vw, 30px); display: grid; gap: var(--space-2); align-content: start; }
-  .num { font-family: var(--font-display); font-size: 4.2rem; line-height: 0.9; margin-bottom: var(--space-3); }
-  .etapes h3 { color: #2a1408; font-size: var(--step-1); }
-  .etapes p { font-size: 0.95rem; }
-  .forme { display: flex; justify-content: center; margin-top: var(--space-6); }
+  /* ---------- 3. Doux dedans ---------- */
+  .dedans { background: var(--creme-2); padding-block: var(--space-8); }
+  .dedans__surtitre { font-family: var(--font-body); font-size: 0.8rem; font-weight: 750; line-height: 1.4; letter-spacing: 0.18em; margin-bottom: clamp(32px, 5vw, 72px); color: var(--accent-ink); }
+  .moment { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: clamp(28px, 6vw, 112px); }
+  .moment + .moment { margin-top: clamp(72px, 10vw, 160px); }
+  .moment--inverse { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .moment--inverse .moment__photo { order: 2; }
+  .moment__photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); background: var(--creme); }
+  .moment__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .moment__texte { display: grid; gap: clamp(14px, 1.6vw, 22px); justify-items: start; max-width: 30rem; }
+  .moment__nom { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+  .moment__nom a { color: var(--accent-ink); text-decoration: none; }
+  .moment__nom a:hover { text-decoration: underline; }
+  .moment__titre { font-size: clamp(2.4rem, 1.4rem + 3vw, 4.2rem); line-height: 1.02; color: var(--titre); }
+  .moment__phrase { font-size: var(--step-1); line-height: 1.5; color: var(--ink); }
+  .moment__achat { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 6px; }
 
-  /* 6. Histoire */
-  .histoire { background: var(--alveole); padding-block: var(--space-8); }
-  .histoire__grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 80px); align-items: center; }
-  .histoire__pic { aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden; max-height: 620px; }
-  .histoire__pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
-  .histoire__txt { display: grid; gap: var(--space-5); justify-items: start; }
-  .histoire__txt h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); }
-  .histoire__txt p { font-size: var(--step-1); line-height: 1.55; max-width: 46ch; }
+  /* ---------- 4. Formules : aplat chocolat ---------- */
+  .formules-zone { background: var(--forte-bg); color: var(--forte-texte); padding-block: var(--space-8); }
+  .formules { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(28px, 6vw, 96px); align-items: center; }
+  .formules__photo { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--radius); }
+  .formules__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; transition: transform 0.8s cubic-bezier(.2,.7,.2,1); }
+  .formules__liste { display: grid; gap: 18px; }
+  .formules .surtitre { color: var(--forte-accent); }
+  .formules__titre { font-size: clamp(2.2rem, 1.2rem + 2.8vw, 3.8rem); line-height: 1.02; color: var(--forte-fg); }
+  .formules ul { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid rgb(246 230 207 / 0.2); }
+  .formule { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 24px; align-items: center; padding-block: 22px; border-bottom: 1px solid rgb(246 230 207 / 0.2); }
+  .formule h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.6rem; line-height: 1.1; color: var(--forte-fg); }
+  .formule h3 a { color: inherit; text-decoration: none; }
+  .formule h3 a:hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.12em; }
+  .formule p { color: var(--forte-texte); font-size: 0.95rem; margin-top: 4px; }
+  .formule__prix { white-space: nowrap; color: var(--forte-accent); font-variant-numeric: tabular-nums; }
+  .formule__prix b { font-size: 1.5rem; font-weight: 700; }
+  .formule__prix small { color: var(--forte-accent); margin-right: 4px; }
+  /* Sur le chocolat, le bouton s'inverse : crème / chocolat, au survol miel / encre. */
+  .formules .ajout { background: var(--forte-fg); color: var(--forte-bg); }
+  .formules .ajout:hover { background: var(--action-hover-bg); color: var(--action-hover-fg); }
+  .formules__sur { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--forte-texte); font-size: 0.95rem; padding-top: 4px; }
+  .formules .lien { color: var(--forte-fg); }
 
-  /* 7. Promesses */
-  .avis { display: grid; gap: var(--space-6); }
-  .avis__head { display: grid; gap: var(--space-3); max-width: 46ch; }
-  .avis h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); }
-  .avis__note { color: var(--muted); }
-  .avis .more { justify-self: start; margin-top: calc(-1 * var(--space-3)); }
-  .avis__score { display: flex; align-items: center; gap: var(--space-2); color: var(--choco); }
-  .experience { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
-  .experience__pic { aspect-ratio: 4 / 5; border-radius: 28px; overflow: hidden; max-height: 640px; }
-  .experience__pic :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 78%; }
-  .experience__txt { display: grid; gap: var(--space-4); }
-  .experience h2 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); }
-  .experience__lead { font-size: var(--step-1); line-height: 1.5; max-width: 44ch; }
-  .experience__liste { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5) clamp(20px, 3vw, 40px); }
-  .experience__liste li { display: grid; gap: var(--space-2); align-content: start; border-top: 4px solid var(--miel); padding-top: var(--space-3); }
-  .experience__liste h3 { font-size: var(--step-1); }
-  .experience__liste p { color: var(--muted); font-size: 0.95rem; line-height: 1.5; }
+  /* ---------- 6. Histoire : éditoriale, sur le crème ---------- */
+  .histoire { padding-block: var(--space-8); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: 'tete tete' 'photo texte'; gap: clamp(32px, 4vw, 64px) clamp(32px, 6vw, 104px); align-items: start; }
+  .histoire__tete { grid-area: tete; display: grid; gap: 18px; }
+  .histoire__titre { font-size: clamp(2.6rem, 1.1rem + 5vw, 6.4rem); line-height: 1.0; color: var(--titre); }
+  .histoire__titre span { display: block; }
+  .histoire__titre .accent { color: var(--accent-ink); }
+  .histoire__photo { grid-area: photo; margin: 0; aspect-ratio: 1080 / 630; overflow: hidden; border-radius: var(--radius); }
+  .histoire__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .histoire__texte { grid-area: texte; display: grid; gap: 28px; justify-items: start; }
+  .histoire__p { font-size: var(--step-1); line-height: 1.6; color: var(--ink); max-width: 40ch; }
+  .histoire__citation { margin: 0; padding-left: 22px; border-left: 2px solid var(--accent-trait); display: grid; gap: 12px; }
+  .histoire__citation p { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem); line-height: 1.2; color: var(--choco); }
+  :global(html[lang='ru']) .histoire__citation p { font-weight: 600; }
+  .histoire__citation footer { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent-ink); }
 
-  /* 8. Dernier appel */
-  .band { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; justify-content: space-between; background: #4a1a0f; color: #fef3e2; border-radius: 28px; padding: clamp(28px, 5vw, 64px); }
-  .band h2 { color: #fef3e2; font-size: clamp(2rem, 1.3rem + 2.4vw, 3.4rem); }
-  .band p { margin-top: var(--space-3); opacity: 0.85; }
-  .band > div { min-width: 0; flex: 1 1 320px; }
+  /* ---------- 4. Livraison ---------- */
+  .livraison { border-top: 1px solid var(--line); padding-block: var(--space-8); }
+  .galerie { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: clamp(120px, 15vw, 210px); gap: clamp(10px, 1.4vw, 18px); }
+  .galerie__item { margin: 0; position: relative; overflow: hidden; background: var(--alveole); }
+  .galerie__item :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(.2,.7,.2,1); }
+  /* Survol : léger zoom des photos (la photo n'est ni recadrée ni modifiée, seulement agrandie dans son cadre). */
+  @media (hover: hover) {
+    .galerie__item:hover :global(img), .formules__photo:hover :global(img) { transform: scale(1.04); }
+  }
+  .g1 { grid-column: 1 / span 5; grid-row: span 3; }
+  .g2 { grid-column: 6 / span 7; grid-row: span 2; }
+  .g3 { grid-column: 6 / span 3; grid-row: span 1; }
+  .g4 { grid-column: 9 / span 4; grid-row: span 1; }
+  .g3 :global(img) { object-position: 50% 45%; }
+  .galerie figcaption { position: absolute; left: 0; bottom: 0; background: var(--legende-bg); color: var(--legende-fg); font-size: 0.88rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1.35; padding: 8px 14px 9px; border-left: 3px solid var(--accent-trait); max-width: 90%; }
 
+  /* ---------- 5. Avis ---------- */
+  .avis-zone { background: var(--creme-2); padding-block: var(--space-8); }
+  .avis { display: grid; gap: clamp(36px, 5vw, 72px); }
+  .avis .lien { justify-self: start; }
+  .avis__tete { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px 32px; }
+  .avis__tete .surtitre { color: var(--accent-ink); }
+  .avis__source { color: var(--muted); font-size: 0.95rem; }
+  .avis__note { color: var(--choco); }
+  .avis__vedette { margin: 0; max-width: 38ch; font-size: clamp(1.5rem, 1rem + 1.7vw, 2.5rem); }
+  .avis__vedette blockquote { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1em; line-height: 1.18; letter-spacing: -0.01em; color: var(--choco); text-wrap: pretty; }
+  :global(html[lang='ru']) .avis__vedette blockquote { font-weight: 600; }
+  .avis figcaption, .avis__liste li > p { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-top: 18px; font-size: 0.92rem; }
+  .avis figcaption { font-size: 0.95rem; margin-top: 24px; }
+  .avis figcaption b, .avis__liste b { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.8rem; color: var(--choco); }
+  .avis figcaption span, .avis__liste li > p span { color: var(--muted); }
+  .avis__liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
+  .avis__liste li { padding-top: 24px; border-top: 1px solid var(--line); }
+  .avis__liste blockquote { margin: 0; font-size: 1.06rem; line-height: 1.55; color: var(--ink); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  /* ---------- 8. Comment commander ---------- */
+  .frise-zone { background: var(--frise-bg); padding-block: var(--space-8); }
+  .frise__tete { display: grid; gap: 18px; margin-bottom: clamp(36px, 5vw, 72px); }
+  .frise__tete .surtitre { color: var(--accent-ink); }
+  .frise__titre { font-size: clamp(2.6rem, 1.2rem + 4vw, 5rem); color: var(--titre); }
+  .frise { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); }
+  .frise li { display: grid; gap: 10px; align-content: start; padding-top: 22px; border-top: 1px solid var(--choco); }
+  .frise__n { font-family: var(--font-display); font-weight: var(--display-weight); font-size: clamp(2.4rem, 1.6rem + 1.6vw, 3.4rem); line-height: 1; color: var(--accent-ink); font-variant-numeric: lining-nums; margin-bottom: 8px; }
+  .frise h3 { font-size: 1.15rem; color: var(--choco); }
+  .frise p { font-size: 0.98rem; color: var(--muted); line-height: 1.6; max-width: 32ch; }
+
+  /* ---------- 9. Dernier appel ---------- */
+  .fin { background: var(--fin-bg); color: var(--fin-fg); padding-block: clamp(64px, 9vw, 140px); }
+  .fin__in { display: grid; gap: clamp(28px, 4vw, 56px); }
+  .fin__titre { font-size: clamp(3.2rem, 0.8rem + 8vw, 10rem); color: var(--fin-titre); }
+  .fin__titre span { display: block; }
+  .fin__titre span:last-child { padding-left: clamp(0px, 8vw, 160px); }
+  .fin__bas { display: flex; flex-wrap: wrap; gap: 32px; align-items: end; justify-content: space-between; }
+  .fin__action { display: grid; gap: 14px; justify-items: start; }
+  .fin .btn--main { background: var(--fin-action-bg); color: var(--fin-action-fg); box-shadow: none; }
+  .fin .btn--main:hover { background: var(--fin-action-hover-bg); color: var(--fin-action-hover-fg); }
+  .fin .btn--main:active { background: var(--fin-action-active-bg); color: var(--fin-action-fg); }
+  .fin :focus-visible { outline-color: var(--fin-fg); }
+  .histoire :focus-visible { outline-color: var(--forte-fg); }
+  .fin__sign :global(.ds-mark) { box-sizing: content-box; background: var(--fin-logo-fond); padding: var(--fin-logo-marge); border-radius: var(--radius); }
+  .fin__etat { font-weight: 650; font-size: 0.95rem; }
+  .fin__sign { display: flex; align-items: center; gap: 16px; }
+  .fin__sign > span { display: grid; gap: 8px; }
+  .fin__nom { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.7rem; line-height: 1; letter-spacing: 0.005em; }
+  .fin__sign .signature { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; line-height: 1.2; color: var(--fin-fg); }
+  .fin__sign .signature::before { content: ''; width: 18px; height: 1px; background: currentColor; flex: none; }
+
+  /* ---------- Tablette ---------- */
   @media (max-width: 1000px) {
-    .grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .formules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .formules > :global(:first-child) { grid-column: span 2; }
-    .etapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .frise { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
+    .avis__liste { grid-template-columns: minmax(0, 1fr); }
+    .tete--ligne { grid-template-columns: minmax(0, 1fr); }
   }
+
+  /* ---------- Téléphone ---------- */
   @media (max-width: 860px) {
-    /* Sur téléphone : la photo des plats reste dégagée, le titre et le bouton sont juste dessous. */
-    .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(230px, 1fr) auto; min-height: calc(100svh - 112px); }
-    .hero__pic { order: 0; min-height: 0; }
-    .hero__pic :global(img) { object-position: 50% 72%; }
-    .hero__text { align-content: start; gap: 10px; padding: 18px var(--gutter) 20px; }
-    .hero__eyebrow { font-size: 0.72rem; }
-    .hero h1 { font-size: clamp(2rem, 9.4vw, 3.6rem); }
-    .hero__lead { font-size: 0.98rem; }
-    .hero .cta { margin-top: 4px; }
-    .hero .btn--xl { width: 100%; justify-content: center; }
-    .hero__link, .hero__facts { display: none; }
-    .histoire__grid, .anniv { grid-template-columns: minmax(0, 1fr); }
-    .histoire__pic { aspect-ratio: 4 / 4.2; }
-    .experience { grid-template-columns: minmax(0, 1fr); }
-    .experience__pic { aspect-ratio: 4 / 3; }
-  }
-  @media (max-width: 860px) and (max-height: 620px) {
-    /* Très petits écrans : on garde la photo, le titre et le bouton. */
-    .hero { grid-template-rows: minmax(150px, 1fr) auto; }
-    .hero__eyebrow, .hero__lead { display: none; }
-    .hero__text { padding-block: 14px; }
-    .hero h1 { font-size: 1.75rem; }
+    /* Hero : le message et le bouton d'abord, la photo ensuite (toujours débordante à gauche). */
+    .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-inline: var(--gutter); }
+    .hero__texte { padding-block: 28px 4px; gap: 16px; }
+    .hero__titre { font-size: clamp(2.9rem, 14.6vw, 5.2rem); margin-right: 0; line-height: 1; }
+    :global(html[lang='ru']) .hero__titre { font-size: clamp(2.4rem, 11.6vw, 4.4rem); margin-right: 0; }
+    .hero__accroche { font-size: clamp(1.15rem, 4.8vw, 1.4rem); }
+    .hero__actions { gap: 10px; }
+    .hero .btn--xl { width: 100%; justify-content: center; min-height: 56px; }
+    .hero__faits { font-size: 0.86rem; }
+    .hero__produit { padding-block: 18px 34px; }
+    .hero__assiette { width: min(88vw, 460px); }
+    .formules { grid-template-columns: minmax(0, 1fr); }
+    .formules__photo { aspect-ratio: 4 / 3; }
+    .moment, .moment--inverse { grid-template-columns: minmax(0, 1fr); }
+    .moment--inverse .moment__photo { order: 0; }
+    .moment__photo { aspect-ratio: 4 / 4.6; }
+    .moment__texte { max-width: none; }
+    .histoire { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'tete' 'photo' 'texte'; }
+    .galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 50vw; }
+    .g1 { grid-column: 1 / -1; grid-row: span 2; }
+    .g2 { grid-column: 1 / -1; grid-row: span 1; }
+    .g3, .g4 { grid-column: auto; grid-row: span 1; }
   }
   @media (max-width: 760px) {
-    .grille, .formules { gap: 10px; }
-    .grille > :global(:first-child) { grid-column: 1 / -1; }
-    .formules { grid-template-columns: minmax(0, 1fr); }
-    .formules > :global(:first-child) { grid-column: auto; }
+    /* Liens texte : zone tactile de 44 px, soulignement rose conservé. */
+    .lien { display: inline-flex; align-items: center; min-height: 44px; padding-bottom: 0; background-position: 0 calc(100% - 9px); }
+    .tete { gap: 12px; margin-bottom: 36px; }
+    .tete__txt .lien { margin-left: 0; }
+
+    /* Carte : la photo à gauche, le texte à droite, le prix et le bouton sur une ligne. */
+    .carte { padding-block: 64px; }
+    .plat { grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: 14px 18px; padding-block: 24px; }
+    .plat__nom { font-size: clamp(1.6rem, 7.4vw, 2rem); }
+    .plat__acc { font-size: 0.95rem; }
+    .plat__packs { flex-direction: column; gap: 0; font-size: 0.88rem; }
+    .plat__achat { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .plat__prix b { font-size: 1.45rem; }
+
+    /* Doux dedans : la photo, puis le texte ; le bouton pleine largeur. */
+    .dedans { padding-block: 64px 72px; }
+    .moment + .moment { margin-top: 72px; }
+    .moment__titre { font-size: clamp(2.2rem, 10.4vw, 3rem); }
+    .moment__phrase { font-size: 1.05rem; }
+    .moment__achat { width: 100%; justify-content: space-between; }
+
+    /* Formules : nom et prix sur une ligne, puis un bouton pleine largeur. */
+    .formules-zone { padding-block: 64px 72px; }
+    .formules { gap: 30px; }
+    .formule { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding-block: 18px 20px; }
+    .formule > div { grid-column: 1; grid-row: 1; }
+    .formule h3 { font-size: 1.45rem; line-height: 1.05; }
+    .formule h3 a { display: inline-flex; align-items: center; min-height: 44px; }
+    .formule p { font-size: 0.92rem; line-height: 1.5; }
+    .formule__prix { grid-column: 2; grid-row: 1; align-self: start; padding-top: 8px; }
+    .formule .ajout { grid-column: 1 / -1; justify-self: stretch; margin-top: 12px; }
+    .formules__sur { flex-direction: column; align-items: flex-start; gap: 0; }
+
+    /* Galerie : légendes plus discrètes, elles ne couvrent plus la photo. */
+    .galerie figcaption { font-size: 0.82rem; line-height: 1.3; padding: 6px 10px 7px; max-width: 100%; }
+    .g1 figcaption { font-size: 0.95rem; }
+
+    .frise { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+    .frise li { grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; }
+    .frise__n { grid-row: span 2; margin-bottom: 0; font-size: 2.4rem; }
+    .frise h3, .frise p { grid-column: 2; }
+    .histoire__citation p { font-size: 1.45rem; }
+    .avis__vedette { font-size: clamp(1.5rem, 6.6vw, 1.9rem); }
+    .fin__titre span:last-child { padding-left: 0; }
+    .fin .btn--xl { width: 100%; justify-content: center; }
+    .fin__action { width: 100%; }
+    /* Signature : « Double Sestry, » puis « la maison des Douceurs », jamais coupée au milieu. */
+    .fin__nom { font-size: 1.45rem; }
+    .fin__sign .signature { font-size: 0.7rem; letter-spacing: 0.22em; }
   }
-  @media (max-width: 520px) { .etapes, .experience__liste { grid-template-columns: minmax(0, 1fr); } }
 </style>
+

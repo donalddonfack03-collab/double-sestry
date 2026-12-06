@@ -1,37 +1,148 @@
 /*
  * Design system Double Sestry — les jetons.
- * Charte : chocolat + miel sur crème. Playfair Display pour les titres, Montserrat pour le texte
- * (les deux ont le cyrillique : même typographie en français et en russe).
- * Le site suit le réglage du téléphone : crème le jour, chocolat foncé la nuit.
+ * Refonte visuelle (décembre 2026, brief « éditorial, calme, haut de gamme ») :
+ * crème, chocolat, encre et miel. Plus de framboise, de vert menthe ni de rose.
+ * Typographies : Young Serif (titres, latin) relayée par Lora (titres, cyrillique),
+ * Figtree (texte, latin) relayée par Manrope (texte, cyrillique), Caveat (signature manuscrite, avec parcimonie).
+ * Toutes sous licence OFL. Aucun italique.
+ * Contrastes WCAG 2 sur crème #FEF7EE : encre 14,8 · chocolat 12,5 · texte secondaire 8,0 · miel foncé (texte) 6,0.
+ * Le miel #D3902E reste un aplat (survol des boutons, détails) : encre sur miel 5,8 ; miel clair sur chocolat 7,4.
  */
 :root {
-  /* Couleurs */
-  --creme: #fef7ee;        /* fond de page */
-  --surface: #ffffff;      /* cartes, encadrés */
-  --alveole: #f6e6cf;      /* fond des alvéoles et zones teintées */
-  --line: #ebdcc8;         /* filets, bordures */
-  --choco: #541f12;        /* titres, logo, boutons principaux */
-  --ink: #3a1a10;          /* texte courant */
-  --muted: #7a5245;        /* texte secondaire */
-  --miel: #d3902e;         /* accent : alvéoles, ailes, puces */
-  --miel-ink: #8a5a12;     /* miel lisible en texte sur crème */
-  --on-choco: #fef7ee;     /* texte posé sur le chocolat */
-  --on-miel: #2a1408;      /* texte posé sur le miel */
-  --rose: #e9a0a6;         /* réservé à la mascotte panda */
-  --peche: #f3d9c9;        /* fond des blocs fête et sucré */
-  --shadow: 0 1px 2px rgb(84 31 18 / 0.06), 0 8px 24px rgb(84 31 18 / 0.08);
+  /* Palette de marque */
+  --ds-creme: #fef7ee;        /* fond principal */
+  --ds-creme-2: #f6e6cf;      /* fond secondaire, sections alternées */
+  --ds-chocolat: #541f12;     /* bandeaux sombres, titres forts, bouton principal */
+  --ds-encre: #3a1a10;        /* texte */
+  --ds-miel: #d3902e;         /* accent */
+  --ds-miel-fonce: #c8801a;
+  --ds-miel-clair: #f2b84b;
+  --ds-filet: #ead8c6;        /* filets et bordures */
+  /* Ancien nom conservé pour le logo et les composants existants */
+  --ds-cacao: var(--ds-chocolat);
+
+  /* Rôles (ce que les composants utilisent) */
+  --creme: var(--ds-creme);
+  --creme-2: var(--ds-creme-2);
+  --surface: #fffbf5;         /* encadrés, panier */
+  --alveole: var(--ds-creme-2);
+  --line: var(--ds-filet);
+  --choco: var(--ds-chocolat);
+  --ink: var(--ds-encre);
+  --muted: #6b4334;           /* texte secondaire : 8,0 sur crème, 6,9 sur crème soutenu */
+  --miel: var(--ds-miel);
+  --miel-ink: #875410;        /* miel lisible en texte sur crème (6,0) : prix, surtitres */
+  --accent: var(--ds-miel);
+  --accent-ink: var(--miel-ink);
+  --on-choco: var(--ds-creme);
+  --on-miel: var(--ds-encre);
+  --shadow: 0 1px 2px rgb(84 31 18 / 0.05), 0 12px 32px rgb(84 31 18 / 0.08);
+
+  /* Rôles chromatiques des surfaces et des interactions */
+  --logo-miel: #d99a2b;               /* partie dorée du logo officiel : ne change jamais */
+  --titre: var(--choco);
+  --accent-trait: var(--ds-miel);     /* soulignés de liens, filets de légende, guillemet */
+  --focus: var(--ds-miel-fonce);      /* anneau de focus clavier */
+  --danger: #b3261e;
+  --on-danger: #fff;
+
+  /* Un seul bouton principal sur tout le site : chocolat / crème, au survol miel / encre */
+  --action-bg: var(--ds-chocolat);
+  --action-fg: var(--ds-creme);
+  --action-bord: transparent;
+  --action-hover-bg: var(--ds-miel);
+  --action-hover-fg: var(--ds-encre);
+  --action-active-bg: var(--ds-miel-fonce);
+  /* Bouton secondaire : contour chocolat, fond transparent */
+  --contour: var(--ds-chocolat);
+  --contour-hover-bg: var(--ds-miel);
+  --contour-hover-fg: var(--ds-encre);
+  /* Confirmation « ✓ Ajouté » */
+  --confirme-bg: var(--ds-miel);
+  --confirme-fg: var(--ds-encre);
+  /* État désactivé */
+  --off-bg: var(--line);
+  --off-fg: var(--muted);
+  /* Aplat plein (langue choisie, étapes, notifications) */
+  --plein-bg: var(--ds-chocolat);
+  --plein-fg: var(--ds-creme);
+  --plein-accent: var(--ds-miel-clair);
+  /* Petites pastilles (compteur du panier, étapes) */
+  --pastille-bg: var(--ds-miel);
+  --pastille-fg: var(--ds-encre);
+  --pastille2-bg: var(--ds-miel-clair);
+  --frise-ligne: var(--ds-chocolat);
+
+  /* Sections */
+  --annonce-bg: var(--ds-chocolat);
+  --annonce-fg: var(--ds-creme);
+  --annonce-accent: var(--ds-miel-clair);
+  --annonce-point: var(--ds-miel-clair);
+  --annonce-point-off: var(--ds-filet);
+  --compteur-bg: var(--ds-miel);
+  --compteur-fg: var(--ds-encre);
+  --hero-bg: var(--creme);
+  --hero-fg: var(--ds-encre);
+  --hero-titre: var(--ds-chocolat);
+  --hero-action-bg: var(--action-bg);
+  --hero-action-fg: var(--action-fg);
+  --hero-action-bord: transparent;
+  --hero-action-hover-bg: var(--action-hover-bg);
+  --hero-action-hover-fg: var(--action-hover-fg);
+  --hero-action-active-bg: var(--action-active-bg);
+  /* Bouton « Commander » de l'en-tête : le même bouton principal */
+  --commande-bg: var(--action-bg);
+  --commande-fg: var(--action-fg);
+  --commande-bord: transparent;
+  --commande-hover-bg: var(--action-hover-bg);
+  --commande-hover-fg: var(--action-hover-fg);
+  --commande-active-bg: var(--action-active-bg);
+  --etiquette-bg: var(--ds-creme);
+  --etiquette-fg: var(--ds-chocolat);
+  --legende-bg: var(--ds-creme);
+  --legende-fg: var(--ds-chocolat);
+  --forte-bg: var(--ds-chocolat);     /* sections sombres (histoire, formules) */
+  --forte-fg: var(--ds-creme);
+  --forte-texte: #f6e6cf;
+  --forte-accent: var(--ds-miel-clair);
+  --forte-accent-petit: var(--ds-miel-clair);
+  --forte-trait: var(--ds-miel);
+  --frise-bg: var(--creme);
+  /* Dernier appel : aplat chocolat, le bouton s'inverse (crème / chocolat, au survol miel / encre) */
+  --fin-bg: var(--ds-chocolat);
+  --fin-fg: var(--ds-creme);
+  --fin-titre: var(--ds-creme);
+  --fin-action-bg: var(--ds-creme);
+  --fin-action-fg: var(--ds-chocolat);
+  --fin-action-hover-bg: var(--action-hover-bg);
+  --fin-action-hover-fg: var(--action-hover-fg);
+  --fin-action-active-bg: var(--action-active-bg);
+  --fin-logo-fond: var(--ds-creme);
+  --fin-logo-marge: 8px;
+  --menu-actif-bg: var(--ds-chocolat);
+  --menu-actif-fg: var(--ds-creme);
+  /* Barre fixe du bas sur téléphone */
+  --barre-bg: var(--ds-chocolat);
+  --barre-fg: var(--ds-creme);
+  --barre-bord: transparent;
+  --barre-icone: var(--ds-miel-clair);
+  --barre-n-bg: var(--ds-miel-clair);
+  --barre-n-fg: var(--ds-encre);
 
   /* Typographie */
-  --font-display: 'Playfair Display Variable', Georgia, 'Times New Roman', serif;
-  --font-body: 'Montserrat Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display-weight: 600;
+  /* Young Serif n'a pas de cyrillique : le navigateur prend Lora pour ces lettres. Idem Figtree → Manrope. */
+  --font-display: 'Young Serif', 'Lora Variable', Georgia, serif;
+  --font-body: 'Figtree', 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-script: 'Caveat', cursive;
+  --display-weight: 400;
 
-  --step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --step--1: clamp(0.86rem, 0.84rem + 0.1vw, 0.92rem);
   --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.08rem);
-  --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.4rem);
+  --step-1: clamp(1.18rem, 1.1rem + 0.4vw, 1.36rem);
   --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
-  --step-3: clamp(1.9rem, 1.5rem + 1.8vw, 2.8rem);
-  --step-4: clamp(2.4rem, 1.7rem + 3.2vw, 4.4rem);
+  --step-3: clamp(2rem, 1.5rem + 2.2vw, 3.2rem);
+  --step-4: clamp(2.5rem, 1.5rem + 4.2vw, 5rem);
+  --step-5: clamp(3.1rem, 1.2rem + 7.6vw, 8.4rem);   /* grand titre du hero */
 
   /* Espacements */
   --space-1: 0.25rem;
@@ -41,33 +152,40 @@
   --space-5: 1.5rem;
   --space-6: 2rem;
   --space-7: 3rem;
-  --space-8: clamp(3rem, 2rem + 4vw, 5.5rem);
+  --space-8: clamp(3.5rem, 2rem + 5vw, 7rem);
 
-  --radius: 14px;
+  /* Formes : des angles nets, un seul petit arrondi pour l'interface */
+  --radius: 6px;
   --radius-pill: 999px;
-  --wrap: 1120px;
-  --gutter: clamp(16px, 4vw, 32px);
-  --measure: 64ch;
+  --wrap: 1240px;
+  --gutter: clamp(18px, 4.5vw, 48px);
+  --measure: 62ch;
 
   color-scheme: light;
 }
 
-/* Playfair Display et Montserrat ont le cyrillique : même typographie en russe. */
-
 @media (prefers-color-scheme: dark) {
   :root {
-    --creme: #1c110c;
-    --surface: #26170f;
-    --alveole: #33201a;
-    --line: #3f2a1f;
-    --choco: #f3dfc6;
-    --ink: #f6e9d8;
-    --muted: #c8ad97;
-    --miel: #e2a64b;
-    --miel-ink: #f0be6a;
-    --peche: #3a2219;
-    --on-choco: #1c110c;
-    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+    --creme: #1e0f0a;
+    --creme-2: #2a160f;
+    --surface: #2a160f;
+    --alveole: #331c13;
+    --line: #4a2a1d;
+    --choco: #f6e6cf;
+    --titre: #f6e6cf;
+    --ink: #fbefe1;
+    --muted: #d9bfa8;
+    --miel-ink: #f2b84b;
+    --accent-ink: #f2b84b;
+    --on-choco: #1e0f0a;
+    --action-bg: #f6e6cf;
+    --action-fg: #1e0f0a;
+    --contour: #f6e6cf;
+    --hero-titre: #f6e6cf;
+    --hero-fg: #fbefe1;
+    --fin-fg: #fbefe1;
+    --fin-titre: #f6e6cf;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
     color-scheme: dark;
   }
 }

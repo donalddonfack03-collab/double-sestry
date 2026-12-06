@@ -37,16 +37,16 @@ const sections: { cat: Categorie; titre: UiKey; texte: { fr: string; ru: string 
     </nav>
   </header>
 
-  {sections.map((s) => {
+  {sections.map((s, si) => {
     const items = parCategorie(s.cat);
     return items.length > 0 && (
-      <section class="wrap cat" id={s.cat}>
+      <section class:list={['wrap', 'cat', s.cat === 'formule' && 'cat--forte']} id={s.cat}>
         <div class="cat__head">
           <h2>{t(lang, s.titre)}</h2>
           <p>{s.texte[lang]}</p>
         </div>
         <div class="grid">
-          {items.map((p) => <ProductCard lang={lang} produit={p} />)}
+          {items.map((p, i) => <ProductCard lang={lang} produit={p} loading={si === 0 && i === 0 ? 'eager' : 'lazy'} />)}
         </div>
       </section>
     );
@@ -88,6 +88,19 @@ const sections: { cat: Categorie; titre: UiKey; texte: { fr: string; ru: string 
   .cat__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-5); margin-bottom: var(--space-5); padding-top: var(--space-4); border-top: 1px solid var(--line); }
   .cat__head h2 { font-size: var(--step-3); }
   .cat__head p { color: var(--muted); font-size: var(--step--1); }
+  /* Les formules : aplat chocolat sur toute la largeur, texte crème, prix en miel. */
+  .cat--forte {
+    margin-block: var(--space-6);
+    padding-block: var(--space-7);
+    background: var(--forte-bg);
+    box-shadow: 0 0 0 100vmax var(--forte-bg);
+    clip-path: inset(0 -100vmax);
+    --titre: var(--forte-fg); --choco: var(--forte-fg); --ink: var(--forte-texte); --muted: var(--forte-texte);
+    --miel-ink: var(--forte-accent); --line: rgb(246 230 207 / 0.2);
+    --action-bg: var(--forte-fg); --action-fg: var(--forte-bg); --creme: var(--forte-bg);
+  }
+  .cat--forte .cat__head h2 { color: var(--forte-fg); }
+  .cat--forte .cat__head { border-top: 0; }
   .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 48px) clamp(16px, 2.4vw, 32px); }
   .note {
     margin-top: var(--space-7);

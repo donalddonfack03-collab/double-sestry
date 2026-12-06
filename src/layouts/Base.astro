@@ -1,4 +1,5 @@
 ---
+import { themeColor } from '../data/palette';
 // Squelette commun à toutes les pages : langue, titre, référencement, aperçus de liens, en-tête, pied de page.
 import '../styles/global.css';
 import Header from '../components/Header.astro';
@@ -18,8 +19,12 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Type Open Graph : 'website' par défaut, 'product' pour une fiche produit. */
   ogType?: string;
+  /** Page dotée d'une introduction animée (GSAP) : le haut de page attend le script, 2,5 s au plus. */
+  intro?: boolean;
+  /** Pied de page commun (par défaut). La variante immersive de l'accueil affiche le sien. */
+  pied?: boolean;
 }
-const { lang, title, description, noindex = false, jsonLd, ogType = 'website' } = Astro.props;
+const { lang, title, description, noindex = false, jsonLd, ogType = 'website', intro = false, pied = true } = Astro.props;
 const current = Astro.url.pathname;
 const pageTitle = title === marque.nomComplet ? title : `${title} · ${marque.nom}`;
 const canonical = new URL(current, Astro.site).href;
@@ -31,10 +36,22 @@ const locales: Record<Lang, string> = { fr: 'fr_FR', ru: 'ru_RU' };
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <!-- Introduction animée (accueil) : le haut de page reste masqué le temps que GSAP prenne la main.
+         Filet de sécurité : sans script ou en cas d'échec, tout réapparaît au bout de 2,5 s.
+         Rien n'est masqué si l'utilisateur a demandé des animations réduites. -->
+    {intro && (
+      <script is:inline>
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('intro-attente');
+          window.__dsIntro = setTimeout(function () { document.documentElement.classList.remove('intro-attente'); }, 2500);
+        }
+      </script>
+    )}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#fef7ee" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#1c110c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={themeColor.clair} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={themeColor.sombre} media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
     {noindex ? (
       <meta name="robots" content="noindex" />
@@ -66,7 +83,25 @@ const locales: Record<Lang, string> = { fr: 'fr_FR', ru: 'ru_RU' };
   <body>
     <Header lang={lang} />
     <main id="contenu"><slot /></main>
-    <Footer lang={lang} />
+    {pied && <Footer lang={lang} />}
     <Cart lang={lang} />
+    <script>
+      // Apparition douce des blocs marqués data-reveal, une seule fois, quand ils entrent à l'écran.
+      const blocs = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        blocs.forEach((b) => b.classList.add('vu'));
+      } else {
+        // Les blocs qui entrent ensemble (une rangée de plats) apparaissent l'un après l'autre, à 70 ms d'écart.
+        const io = new IntersectionObserver((entrees) => {
+          entrees.filter((e) => e.isIntersecting).forEach((e, i) => {
+            const el = e.target as HTMLElement;
+            el.style.setProperty('--reveal-delai', `${Math.min(i, 3) * 70}ms`);
+            el.classList.add('vu');
+            io.unobserve(el);
+          });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.1 });
+        blocs.forEach((b) => io.observe(b));
+      }
+    </script>
   </body>
 </html>

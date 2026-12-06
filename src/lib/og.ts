@@ -6,6 +6,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import sharp, { type Sharp } from 'sharp';
 import { withBase, stripBase, type Lang } from '../i18n/ui';
+import { marque } from '../data/infos';
 
 // Les chemins partent de la racine du projet (là où l'on lance `npm run build`).
 const root = (p: string) => join(process.cwd(), p);
@@ -13,28 +14,31 @@ const font = (pkg: string, file: string) => readFile(root(`node_modules/@fontsou
 
 let fontsCache: Awaited<ReturnType<typeof loadFonts>> | undefined;
 async function loadFonts() {
-  // Même typographie que le site : Playfair Display (titres) et Montserrat (texte).
-  // Chaque police est chargée en trois sous-ensembles : latin, cyrillique, et latin-ext (signe ₽).
-  const [pfLat, pfCyr, pfExt, m4Lat, m4Cyr, m4Ext, m7Lat, m7Cyr, m7Ext] = await Promise.all([
-    font('playfair-display', 'playfair-display-latin-600-normal.woff'),
-    font('playfair-display', 'playfair-display-cyrillic-600-normal.woff'),
-    font('playfair-display', 'playfair-display-latin-ext-600-normal.woff'),
-    font('montserrat', 'montserrat-latin-400-normal.woff'),
-    font('montserrat', 'montserrat-cyrillic-400-normal.woff'),
-    font('montserrat', 'montserrat-latin-ext-400-normal.woff'),
-    font('montserrat', 'montserrat-latin-700-normal.woff'),
-    font('montserrat', 'montserrat-cyrillic-700-normal.woff'),
-    font('montserrat', 'montserrat-latin-ext-700-normal.woff'),
+  // Titres comme sur le site : Young Serif (latin). Texte : Figtree (latin), Manrope pour le cyrillique.
+  // Le moteur d'images ne lit que le .woff statique : Lora (titres russes du site) n'existe ici qu'en woff2 variable,
+  // donc les titres russes des images de partage passent en Manrope 700.
+  // Chaque police est chargée en sous-ensembles : latin, cyrillique, et latin-ext (signe ₽).
+  const [ysLat, ysExt, f4Lat, f4Ext, f7Lat, f7Ext, m4Cyr, m4Ext, m7Cyr, m7Ext] = await Promise.all([
+    font('young-serif', 'young-serif-latin-400-normal.woff'),
+    font('young-serif', 'young-serif-latin-ext-400-normal.woff'),
+    font('figtree', 'figtree-latin-400-normal.woff'),
+    font('figtree', 'figtree-latin-ext-400-normal.woff'),
+    font('figtree', 'figtree-latin-700-normal.woff'),
+    font('figtree', 'figtree-latin-ext-700-normal.woff'),
+    font('manrope', 'manrope-cyrillic-400-normal.woff'),
+    font('manrope', 'manrope-latin-ext-400-normal.woff'),
+    font('manrope', 'manrope-cyrillic-700-normal.woff'),
+    font('manrope', 'manrope-latin-ext-700-normal.woff'),
   ]);
-  const f = (name: string, data: Buffer, weight: 400 | 600 | 700) => ({ name, data, weight, style: 'normal' as const });
+  const f = (name: string, data: Buffer, weight: 400 | 700) => ({ name, data, weight, style: 'normal' as const });
   return [
-    f('Playfair', pfLat, 600), f('Playfair Cyr', pfCyr, 600), f('Playfair Ext', pfExt, 600),
-    f('Montserrat', m4Lat, 400), f('Montserrat Cyr', m4Cyr, 400), f('Montserrat Ext', m4Ext, 400),
-    f('Montserrat', m7Lat, 700), f('Montserrat Cyr', m7Cyr, 700), f('Montserrat Ext', m7Ext, 700),
+    f('Young Serif', ysLat, 400), f('Young Serif Ext', ysExt, 400),
+    f('Figtree', f4Lat, 400), f('Figtree Ext', f4Ext, 400), f('Figtree', f7Lat, 700), f('Figtree Ext', f7Ext, 700),
+    f('Manrope Cyr', m4Cyr, 400), f('Manrope Ext', m4Ext, 400), f('Manrope Cyr', m7Cyr, 700), f('Manrope Ext', m7Ext, 700),
   ];
 }
 
-const C = { creme: '#FEF7EE', choco: '#541F12', muted: '#7A5245', miel: '#D3902E', mielInk: '#8A5A12', alveole: '#F6E6CF' };
+const C = { creme: '#FEF7EE', choco: '#541F12', muted: '#6B4334', miel: '#D3902E', mielInk: '#875410', alveole: '#F6E6CF' };
 const HEX_W = 440;
 const HEX_H = Math.round(HEX_W * 1.1547);
 const hexMask = Buffer.from(
@@ -73,23 +77,27 @@ export interface OgOptions {
 export async function renderOg(o: OgOptions): Promise<Buffer> {
   const fonts = (fontsCache ??= await loadFonts());
   const ru = o.lang === 'ru';
-  const display = 'Playfair, Playfair Cyr, Playfair Ext';
-  const body = 'Montserrat, Montserrat Cyr, Montserrat Ext';
+  const display = 'Young Serif, Young Serif Ext, Manrope Cyr, Manrope Ext';
+  const body = 'Figtree, Figtree Ext, Manrope Cyr, Manrope Ext';
   const mark = `data:image/svg+xml;base64,${(await readFile(root('public/ds-mark.svg'))).toString('base64')}`;
-  const titleSize = o.title.length > 34 ? 56 : o.title.length > 22 ? 66 : 78;
+  const titleSize = o.title.length > 34 ? 62 : o.title.length > 22 ? 74 : 88;
 
   const tree = h('div', { width: 1200, height: 630, display: 'flex', background: C.creme, fontFamily: body, color: C.choco }, [
     h('div', { display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: 720, padding: '56px 0 56px 72px' }, [
       h('div', { display: 'flex', alignItems: 'center', gap: 16 }, [
         h('img', { width: 64, height: 61 }, undefined, { src: mark }),
-        h('div', { display: 'flex', flexDirection: 'column', gap: 2 }, [
-          h('div', { fontFamily: display, fontSize: 34, fontWeight: 600 }, 'Double Sestry'),
-          h('div', { fontSize: 17, fontWeight: 700, letterSpacing: 2, textTransform: 'uppercase', color: C.mielInk }, 'La Maison des Douceurs'),
+        // Nom en Young Serif, signature en petites capitales espacées.
+        h('div', { display: 'flex', flexDirection: 'column', gap: 6 }, [
+          h('div', { fontFamily: display, fontSize: 38, fontWeight: 400 }, marque.nom),
+          h('div', { display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: C.muted }, [
+            h('div', { width: 18, height: 1, background: C.mielInk }),
+            marque.signature,
+          ]),
         ]),
       ]),
       h('div', { display: 'flex', flexDirection: 'column', gap: 18 }, [
         h('div', { fontSize: 22, fontWeight: 700, letterSpacing: 3, textTransform: 'uppercase', color: C.mielInk }, o.eyebrow),
-        h('div', { fontFamily: display, fontSize: titleSize, lineHeight: 1.04, fontWeight: 600 }, o.title),
+        h('div', { fontFamily: display, fontSize: titleSize, lineHeight: 1.04, fontWeight: ru ? 700 : 400, letterSpacing: ru ? -1 : -1.5 }, o.title),
         o.subtitle ? h('div', { fontSize: 28, lineHeight: 1.35, color: C.muted, maxWidth: 600 }, o.subtitle) : null,
       ].filter(Boolean)),
       h('div', { display: 'flex', alignItems: 'center', gap: 18 }, [

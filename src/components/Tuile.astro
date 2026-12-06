@@ -6,7 +6,8 @@ import Mark from './Mark.astro';
 import { path, type Lang } from '../i18n/ui';
 import { prix, trouver, type Produit } from '../data/produits';
 
-const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}', { eager: true });
+// Les visuels générés (catalogue-*) et les photos où l'on voit le visage des sœurs (soeurs, sac) restent sur le disque mais ne sont jamais publiés.
+const photos = import.meta.glob<{ default: ImageMetadata }>(['../assets/photos/*.{jpg,jpeg,png,webp}', '!../assets/photos/{catalogue-*,soeurs.*,sac.*}'], { eager: true });
 const img = (f?: string) => (f ? photos[`../assets/photos/${f}`]?.default : undefined);
 
 // Une couleur par produit : fond, puis couleur du texte (contraste d'au moins 4,5).

@@ -47,6 +47,8 @@ export interface Produit {
   /** Nom du fichier dans src/assets/photos/ ; absente = alvéole de couleur avec le nom. */
   photo?: string;
   photoAlt?: T;
+  /** Une photo par format, dans le même ordre que `formats`, quand les versions sont différentes (ex. Mini Douceur sucrée / salée). */
+  photosFormats?: { photo: string; alt: T }[];
   /** Prix de départ seulement : le prix final se fixe sur WhatsApp (pas d'ajout au panier). */
   surMesure?: boolean;
   /** Les formats sont des versions différentes : le client doit choisir avant l'ajout au panier. */

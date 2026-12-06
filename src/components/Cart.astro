@@ -4,7 +4,7 @@ import Paiement from './Paiement.astro';
 // Pas de paiement en ligne : la confirmation se fait sur WhatsApp, puis le client paie par СБП.
 // Le contenu du panier est gardé dans le navigateur du client (localStorage), rien n'est envoyé ailleurs.
 import { enVente } from '../data/produits';
-import { contact, retrait } from '../data/infos';
+import { contact, retrait, lienWhatsApp } from '../data/infos';
 import { path, type Lang } from '../i18n/ui';
 
 interface Props { lang: Lang }
@@ -27,6 +27,7 @@ const textes = fr
       samedi: 'samedi',
       dimanche: 'dimanche',
       ajoute: 'Ajouté au panier',
+      ok: 'Ajouté',
       retirer: 'Retirer',
       auLieuDe: 'au lieu de',
       derniereMinute: 'dernière minute, à confirmer',
@@ -41,6 +42,7 @@ const textes = fr
       samedi: 'суббота',
       dimanche: 'воскресенье',
       ajoute: 'Добавлено в корзину',
+      ok: 'Добавлено',
       retirer: 'Убрать',
       auLieuDe: 'вместо',
       derniereMinute: 'срочный заказ, нужно подтверждение',
@@ -80,7 +82,7 @@ const textes = fr
         <label><input type="radio" name="ds-jour" value="dimanche" /><span>{fr ? 'Dimanche' : 'Воскресенье'}<small>{fr ? 'dès 9:00' : 'с 9:00'}</small></span></label>
       </fieldset>
       <label class="name">
-        <span>{fr ? 'Votre prénom (on l’écrit sur le sac)' : 'Ваше имя (напишем на пакете)'}</span>
+        <span>{fr ? 'Votre prénom' : 'Ваше имя'}</span>
         <input type="text" name="ds-prenom" autocomplete="given-name" maxlength="40" required aria-describedby="ds-prenom-erreur" />
       </label>
       <p class="error" id="ds-prenom-erreur" role="alert" hidden>
@@ -114,11 +116,19 @@ const textes = fr
   </div>
 </dialog>
 
-<button class="barre" type="button" data-cart-open data-cart-bar aria-haspopup="dialog" hidden>
-  <span class="barre__n" data-cart-count>0</span>
-  <span>{fr ? 'Voir mon panier' : 'Моя корзина'}</span>
-  <b data-cart-bar-total></b>
-</button>
+<!-- Barre de commande du téléphone : WhatsApp direct quand le panier est vide, le panier dès qu'il est rempli. -->
+<div class="barre" data-cart-bar data-etat="vide" inert>
+  <a class="barre__wa" href={lienWhatsApp(contact.messageParDefaut[lang])} target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.6-5.4A8.4 8.4 0 1 1 21 11.5z" /></svg>
+    <span>{fr ? 'Commander sur WhatsApp' : 'Заказать в WhatsApp'}</span>
+    <span class="barre__fl" aria-hidden="true">→</span>
+  </a>
+  <button class="barre__panier" type="button" data-cart-open aria-haspopup="dialog">
+    <span class="barre__n" data-cart-count>0</span>
+    <span class="barre__lib">{fr ? 'Voir mon panier' : 'Моя корзина'}</span>
+    <b data-cart-bar-total></b>
+  </button>
+</div>
 
 <div class="toast" data-cart-toast role="status" aria-live="polite"></div>
 
@@ -194,10 +204,8 @@ const textes = fr
       return li;
     }));
     $<HTMLElement>('[data-cart-total]').textContent = prix(total());
-    const barre = document.querySelector<HTMLElement>('[data-cart-bar]')!;
-    barre.hidden = n === 0;
+    barre.dataset.etat = n > 0 ? 'panier' : 'vide';
     barre.querySelector('[data-cart-bar-total]')!.textContent = prix(total());
-    document.body.classList.toggle('avec-barre', n > 0);
     majLien();
   }
   const champPrenom = () => $<HTMLInputElement>('input[name="ds-prenom"]');
@@ -235,6 +243,41 @@ const textes = fr
     clearTimeout(tTimer); tTimer = window.setTimeout(() => el.classList.remove('on'), 2200);
   }
 
+  // ---------- Barre fixe du téléphone ----------
+  // Elle n'apparaît qu'une fois le hero passé, se retire sur le dernier appel (qui a déjà son bouton)
+  // et quand le menu est ouvert. Sur les pages sans hero, elle vient après un court défilement.
+  const barre = document.querySelector<HTMLElement>('[data-cart-bar]')!;
+  const caches = [...document.querySelectorAll('[data-barre-cache]')];
+  const enVue = new Set<Element>();
+  function majBarre() {
+    const loin = caches.length > 0 ? enVue.size === 0 : window.scrollY > 240;
+    const visible = loin && !document.documentElement.classList.contains('menu-ouvert');
+    barre.classList.toggle('visible', visible);
+    barre.inert = !visible;
+  }
+  if (caches.length && 'IntersectionObserver' in window) {
+    const ioB = new IntersectionObserver((es) => { es.forEach((e) => e.isIntersecting ? enVue.add(e.target) : enVue.delete(e.target)); majBarre(); }, { threshold: 0, rootMargin: '0px 0px -72px 0px' });
+    caches.forEach((c) => { enVue.add(c); ioB.observe(c); });
+  } else {
+    window.addEventListener('scroll', majBarre, { passive: true });
+  }
+  new MutationObserver(majBarre).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  majBarre();
+
+  // ---------- Micro-interactions d'ajout ----------
+  function rejouer(el: Element, cls: string) { el.classList.remove(cls); void (el as HTMLElement).offsetWidth; el.classList.add(cls); }
+  function confirmer(bouton: HTMLElement) {
+    if (bouton.closest('dialog')) return;
+    if (!bouton.dataset.libelle) bouton.dataset.libelle = bouton.innerHTML;
+    bouton.style.minWidth = `${bouton.offsetWidth}px`;
+    bouton.classList.add('ajoute');
+    bouton.innerHTML = `<span class="ajoute__ok" aria-hidden="true">✓</span> ${textes.ok}`;
+    clearTimeout(Number(bouton.dataset.minuteur));
+    bouton.dataset.minuteur = String(window.setTimeout(() => {
+      bouton.innerHTML = bouton.dataset.libelle!; bouton.classList.remove('ajoute'); bouton.style.minWidth = '';
+    }, 1500));
+  }
+
   function proposer(s: string) {
     const p = catalogue[s];
     choix.querySelector('h2')!.textContent = p.nom;
@@ -261,6 +304,8 @@ const textes = fr
       if (choix.open) choix.close();
       toast(`${textes.ajoute} · ${catalogue[s].nom}`);
       add.classList.remove('pop'); void add.offsetWidth; add.classList.add('pop');
+      confirmer(add);
+      document.querySelectorAll('[data-cart-count], [data-cart-bar-total]').forEach((el) => rejouer(el, 'bump'));
       return;
     }
     if (t.closest('[data-cart-open]')) { e.preventDefault(); rendre(); dlg.showModal(); return; }
@@ -308,13 +353,13 @@ const textes = fr
   .day small { font-weight: 500; color: var(--muted); font-size: 0.78rem; }
   .day input:checked + span { border-color: var(--choco); box-shadow: inset 0 0 0 1px var(--choco); background: var(--alveole); }
   .day input:disabled + span { opacity: 0.45; cursor: not-allowed; }
-  .day input:focus-visible + span { outline: 2.5px solid var(--miel); outline-offset: 2px; }
+  .day input:focus-visible + span { outline: 2.5px solid var(--focus); outline-offset: 2px; }
   .name { display: grid; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
   .name input { font: inherit; font-size: 1rem; font-weight: 500; color: var(--ink); background: var(--creme); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .name input:focus { outline: none; border-color: var(--miel); }
+  .name input:focus { outline: none; border-color: var(--focus); }
   .send { justify-content: center; padding-block: 1em; }
-  .name input[aria-invalid='true'] { border-color: #c8372d; }
-  .error { margin: -8px 0 0; font-size: 0.8rem; font-weight: 700; color: #c8372d; }
+  .name input[aria-invalid='true'] { border-color: var(--danger); }
+  .error { margin: -8px 0 0; font-size: 0.8rem; font-weight: 700; color: var(--danger); }
   .error[hidden] { display: none; }
   .closed { margin: 0; font-size: 0.82rem; font-weight: 650; color: var(--choco); background: var(--alveole); border-radius: 10px; padding: 10px 12px; }
   .lines :global(.l__del) { justify-self: start; border: 0; background: none; padding: 4px 0 0; font: inherit; font-size: 0.78rem; color: var(--muted); text-decoration: underline; cursor: pointer; }
@@ -332,22 +377,49 @@ const textes = fr
 
   .barre { display: none; }
   @media (max-width: 760px) {
-    .barre:not([hidden]) {
-      position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 40;
-      display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px 0 12px;
-      border: 0; border-radius: 999px; background: #e8a53a; color: #2a1408; font: inherit; font-weight: 800; cursor: pointer;
-      box-shadow: 0 10px 30px rgb(0 0 0 / 0.3);
+    .barre {
+      position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 40;
+      display: grid; height: 54px;
+      transform: translateY(calc(100% + 24px)); opacity: 0;
+      transition: transform 0.45s cubic-bezier(.2,.8,.2,1), opacity 0.3s ease;
     }
-    .barre__n { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 16px; display: grid; place-items: center; background: #2a1408; color: #fef3e2; font-size: 0.85rem; }
-    .barre__n[hidden] { display: none; }
-    .barre b { margin-left: auto; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-    :global(body.avec-barre) { padding-bottom: 84px; }
-    :global(body.avec-barre) .toast { bottom: 84px; }
+    .barre.visible { transform: none; opacity: 1; }
+    .barre > * {
+      grid-area: 1 / 1; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 14px;
+      background: var(--barre-bg); color: var(--barre-fg); border: 0; border-radius: var(--radius);
+      box-shadow: inset 0 0 0 1.5px var(--barre-bord), 0 8px 24px rgb(84 31 18 / 0.22); font: inherit; font-weight: 750; font-size: 0.98rem; text-decoration: none; cursor: pointer;
+      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.2,.8,.2,1);
+    }
+    .barre[data-etat='vide'] .barre__panier, .barre[data-etat='panier'] .barre__wa { opacity: 0; transform: translateY(8px); pointer-events: none; visibility: hidden; }
+    .barre__wa svg { width: 22px; height: 22px; flex: none; color: var(--barre-icone); }
+    .barre > *:active { filter: brightness(0.95); }
+    .barre__fl { margin-left: auto; font-size: 1.15rem; }
+    .barre__n {
+      min-width: 32px; height: 32px; padding: 0 6px; display: grid; place-items: center; flex: none;
+      background: var(--barre-n-bg); color: var(--barre-n-fg); font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1rem;
+      clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    }
+    .barre__n[hidden] { display: grid; }
+    .barre b { margin-left: auto; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1.3rem; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+    /* La page garde de la place pour la barre : rien n'est masqué en bas. */
+    :global(body) { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
+    :global(body) .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
+    /* Un seul défilement pour tout le panier : les lignes ne sont plus coincées au-dessus du total. */
+    .lines { flex: none; overflow: visible; min-height: 0; }
+    /* Panier : zones tactiles de 44 px. */
+    .x { width: 44px; height: 44px; }
+    .lines :global(.qty button) { width: 44px; height: 44px; }
+    .lines :global(.qty span) { min-width: 16px; }
+    .lines :global(li) { gap: 10px; }
+    .lines :global(.l__del) { min-height: 44px; padding: 0; display: inline-flex; align-items: center; }
   }
+  /* Petit rebond des compteurs et du total à chaque ajout. */
+  :global(.bump) { animation: bump 0.4s cubic-bezier(.2,.8,.2,1); }
+  @keyframes bump { 40% { transform: scale(1.12); } }
   .toast {
     position: fixed; left: 50%; bottom: 24px; z-index: 60;
     transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-    background: var(--choco); color: var(--on-choco); font-weight: 700; font-size: 0.92rem;
+    background: var(--plein-bg); color: var(--plein-fg); font-weight: 700; font-size: 0.92rem;
     padding: 12px 18px; border-radius: 999px; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
     transition: opacity 0.2s, transform 0.2s; max-width: calc(100vw - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }

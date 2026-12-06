@@ -28,8 +28,8 @@ const { lang } = Astro.props;
   .day b { display: block; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
   .day span { display: block; margin-top: 6px; font-size: 0.9rem; line-height: 1.3; font-weight: 600; }
   .day--commande { background: var(--alveole); border-color: transparent; }
-  .day--cuisine { background: var(--choco); border-color: var(--choco); color: var(--on-choco); }
-  .day--cuisine b { color: var(--miel); }
+  .day--cuisine { background: var(--plein-bg); border-color: var(--plein-bg); color: var(--plein-fg); }
+  .day--cuisine b { color: var(--plein-accent); }
   @media (max-width: 860px) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 480px) { .week { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

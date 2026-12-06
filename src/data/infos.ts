@@ -4,9 +4,11 @@ import type { T } from '../i18n/ui';
 export const marque = {
   nom: 'Double Sestry',
   /** La signature, écrite en français dans les deux langues (c'est un nom de marque). */
-  signature: 'La Maison des Douceurs',
+  signature: 'la maison des Douceurs',
   /** Le nom complet du site. */
-  nomComplet: 'Double Sestry · La Maison des Douceurs',
+  nomComplet: 'Double Sestry, la maison des Douceurs',
+  /** La signature manuscrite (Caveat), avec parcimonie. */
+  devise: { fr: 'Fait maison, fait pour toi', ru: 'Сделано дома, сделано для тебя' } as T,
   ville: { fr: 'Briansk', ru: 'Брянск' } as T,
   slogan: {
     fr: 'Cuisiné par deux sœurs. Le week-end, sur commande.',
@@ -92,8 +94,8 @@ export const parcours: { titre: T; texte: T }[] = [
   {
     titre: { fr: 'Samedi, on cuisine', ru: 'В субботу мы готовим' },
     texte: {
-      fr: 'Ria et Emma préparent seulement ce qui a été commandé, avec votre prénom écrit sur le sac.',
-      ru: 'Рия и Эмма готовят только то, что заказано, и пишут ваше имя на пакете.',
+      fr: 'Ria et Emma préparent seulement ce qui a été commandé, et chaque commande part dans un sac personnalisé.',
+      ru: 'Рия и Эмма готовят только то, что заказано, и каждый заказ уходит в персональном пакете.',
     },
   },
   {
