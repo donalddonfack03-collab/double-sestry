@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import AvisListe from '../../components/AvisListe.astro';
+import PhotosClients from '../../components/PhotosClients.astro';
 import Etoiles from '../../components/Etoiles.astro';
 import WhatsAppButton from '../../components/WhatsAppButton.astro';
 import { langPaths, t, path, type Lang } from '../../i18n/ui';
@@ -41,6 +42,11 @@ const moyenneTxt = String(moyenne).replace('.', ',');
     <AvisListe avis={avis} lang={lang} />
   </section>
 
+  <section class="wrap section photos-clients" aria-labelledby="photos-titre">
+    <h2 id="photos-titre">{fr ? 'Leurs commandes, en photo' : 'Их заказы на фото'}</h2>
+    <PhotosClients lang={lang} />
+  </section>
+
   <section class="wrap section fin">
     <h2>{fr ? 'Vous avez goûté ?' : 'Уже попробовали?'}</h2>
     <p>{fr ? 'Dites-nous en une phrase ce que vous en avez pensé. Ça aide beaucoup Ria et Emma.' : 'Напишите пару слов о том, как вам. Это очень помогает Рие и Эмме.'}</p>
@@ -52,6 +58,8 @@ const moyenneTxt = String(moyenne).replace('.', ',');
 </Base>
 
 <style>
+  .photos-clients { display: grid; gap: var(--space-5); max-width: 36rem; }
+  .photos-clients h2 { font-size: var(--step-3); }
   .top { display: grid; gap: var(--space-4); padding-block: var(--space-7) var(--space-4); max-width: 60rem; }
   h1 { font-size: clamp(2.2rem, 1.4rem + 3vw, 4rem); }
   .score { display: flex; align-items: center; gap: var(--space-4); }

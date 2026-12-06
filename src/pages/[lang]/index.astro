@@ -5,6 +5,7 @@
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import Mark from '../../components/Mark.astro';
+import PhotosClients from '../../components/PhotosClients.astro';
 import { langPaths, path, type Lang } from '../../i18n/ui';
 import { marque, retrait, parcours } from '../../data/infos';
 import { trouver, prix, type Produit } from '../../data/produits';
@@ -274,12 +275,15 @@ const etapes = parcours.map((e) => ({ t: e.titre[lang], d: e.texte[lang] }));
           {nombreNotes > 0 && <> <b class="avis__note">{String(moyenne).replace('.', ',')}/5</b> {L(`sur ${nombreNotes} notes`, `по ${nombreNotes} оценкам`)}.</>}
         </p>
       </header>
+      <div class="avis__haut">
       {avisVedette && (
         <figure class="avis__vedette" data-reveal>
           <blockquote>« {avisVedette.texte[lang]} »</blockquote>
           <figcaption><b>{avisVedette.prenom}</b>{avisVedette.contexte && <span>{avisVedette.contexte[lang]}</span>}</figcaption>
         </figure>
       )}
+        <PhotosClients lang={lang} />
+      </div>
       <ul class="avis__liste" role="list">
         {avisAutres.map((a) => (
           <li data-reveal>
@@ -496,6 +500,8 @@ const etapes = parcours.map((e) => ({ t: e.titre[lang], d: e.texte[lang] }));
   .avis__tete .surtitre { color: var(--accent-ink); }
   .avis__source { color: var(--muted); font-size: 0.95rem; }
   .avis__note { color: var(--choco); }
+  /* La plus belle citation et, à côté, les photos envoyées par des clients. */
+  .avis__haut { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
   .avis__vedette { margin: 0; max-width: 38ch; font-size: clamp(1.5rem, 1rem + 1.7vw, 2.5rem); }
   .avis__vedette blockquote { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-size: 1em; line-height: 1.18; letter-spacing: -0.01em; color: var(--choco); text-wrap: pretty; }
   :global(html[lang='ru']) .avis__vedette blockquote { font-weight: 600; }
@@ -544,6 +550,7 @@ const etapes = parcours.map((e) => ({ t: e.titre[lang], d: e.texte[lang] }));
   @media (max-width: 1000px) {
     .frise { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 40px; }
     .avis__liste { grid-template-columns: minmax(0, 1fr); }
+    .avis__haut { grid-template-columns: minmax(0, 1fr); }
     .tete--ligne { grid-template-columns: minmax(0, 1fr); }
   }
 

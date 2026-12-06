@@ -57,6 +57,24 @@ export const avis: Avis[] = [
   },
 ];
 
+/** Photos envoyées par des clients après livraison, publiées avec leur accord (6 décembre 2026). */
+export type PhotoClient = { fichier: string; prenom: string; alt: T; position?: string };
+
+export const photosClients: PhotoClient[] = [
+  {
+    fichier: 'avis-franck.jpg',
+    prenom: 'Franck',
+    alt: { fr: 'Franck lève le pouce en tenant son sac « Bonne Dégustation Franck »', ru: 'Франк показывает большой палец и держит пакет с надписью «Bonne Dégustation Franck»' },
+    position: '50% 42%',
+  },
+  {
+    fichier: 'avis-rayan.jpg',
+    prenom: 'Rayan',
+    alt: { fr: 'Le sac « Bonne Dégustation Rayan », tenu dehors dans la neige', ru: 'Пакет с надписью «Bonne Dégustation Rayan» на улице, на фоне снега' },
+    position: '50% 45%',
+  },
+];
+
 const notes = avis.map((a) => a.note).filter((n): n is number => typeof n === 'number');
 /** Nombre d'avis qui ont une note. */
 export const nombreNotes = notes.length;
