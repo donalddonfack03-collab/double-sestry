@@ -12,7 +12,8 @@ const photos = import.meta.glob<{ default: ImageMetadata }>(['../assets/photos/*
 const img = (f?: string) => (f ? photos[`../assets/photos/${f}`]?.default : undefined);
 
 interface Props { lang: Lang; produit: Produit; loading?: 'lazy' | 'eager'; badge?: string }
-const { lang, produit: p, loading = 'lazy', badge } = Astro.props;
+const { lang, produit: p, loading = 'lazy', badge: badgeForce } = Astro.props;
+const badge = badgeForce ?? p.mention?.[lang];
 const fr = lang === 'fr';
 const prixConnus = p.formats.map((f) => f.prix).filter((x): x is number => x !== null);
 const depuis = prixConnus.length ? Math.min(...prixConnus) : null;

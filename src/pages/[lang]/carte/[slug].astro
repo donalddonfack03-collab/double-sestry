@@ -66,7 +66,7 @@ const hexLabel = p.nom[lang].includes(':') ? p.nom[lang].split(':').pop()!.trim(
     </div>
     <div class="infos">
       <div class="stack">
-        <p class="eyebrow">{p.accroche[lang]}</p>
+        <p class="eyebrow">{p.mention && <>{p.mention[lang]} · </>}{p.accroche[lang]}</p>
         <h1>{p.nom[lang]}</h1>
         <p class="desc">{p.description[lang]}</p>
       </div>

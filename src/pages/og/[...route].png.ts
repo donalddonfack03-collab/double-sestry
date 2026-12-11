@@ -19,7 +19,8 @@ export function getStaticPaths() {
     for (const p of enVente) {
       const prixConnus = p.formats.map((f) => f.prix).filter((x): x is number => x !== null);
       const min = prixConnus.length ? Math.min(...prixConnus) : null;
-      const badge = min === null ? t(lang, 'produit.surDevis') : p.formats.length > 1 ? `${fr ? 'dès' : 'от'} ${prix(min)}` : prix(min);
+      const prixBadge = min === null ? t(lang, 'produit.surDevis') : p.formats.length > 1 ? `${fr ? 'dès' : 'от'} ${prix(min)}` : prix(min);
+      const badge = p.mention ? `${p.mention[lang]} · ${prixBadge}` : prixBadge;
       pages.push({ params: { route: `${lang}/carte/${p.slug}` }, props: { lang, eyebrow: p.accroche[lang], title: p.nom[lang], photo: p.photo, badge } });
     }
   }

@@ -55,7 +55,11 @@ export interface Produit {
   choixObligatoire?: boolean;
   /** Pour les formules : les slugs des produits inclus. */
   inclus?: string[];
+  /** Petite étiquette sur la photo (ex. « Crêpe du mois »). À retirer quand ce n'est plus vrai. */
+  mention?: T;
 }
+
+const crepeDuMois: T = { fr: 'Crêpe du mois', ru: 'Блин месяца' };
 
 const deuxJours: T = { fr: '2 jours au frais.', ru: '2 дня в холодильнике.' };
 
@@ -112,11 +116,11 @@ export const produits: Produit[] = [
     code: 'L',
     categorie: 'sucre',
     disponible: true,
-    nom: { fr: 'Crêpe du mois : Lotus', ru: 'Блин месяца: Lotus' },
+    nom: { fr: 'Crêpe Lotus', ru: 'Блин Lotus' },
     accroche: { fr: 'Crème de biscuits caramélisés', ru: 'Крем из карамельного печенья' },
     description: {
-      fr: 'Une crêpe qui change de temps en temps. Ce mois-ci, la crème Lotus : un goût de caramel et de cannelle, comme le petit biscuit servi avec le café. Quand elle change, on vous l’annonce le lundi avec le menu.',
-      ru: 'Блин, который время от времени меняется. В этом месяце — крем Lotus: вкус карамели и корицы, как у печенья к кофе. О новом вкусе мы сообщаем в понедельник вместе с меню.',
+      fr: 'Une crêpe nappée de crème Lotus : un goût de caramel et de cannelle, comme le petit biscuit servi avec le café.',
+      ru: 'Блин с кремом Lotus: вкус карамели и корицы, как у печенья к кофе.',
     },
     formats: [
       { libelle: { fr: 'la crêpe', ru: '1 шт.' }, prix: 200, pieces: 1 },
@@ -133,6 +137,7 @@ export const produits: Produit[] = [
     categorie: 'sucre',
     disponible: true,
     nom: { fr: 'La Bûche Cacao Crème', ru: 'Рулет «Какао-крем»' },
+    mention: crepeDuMois,
     accroche: { fr: 'Bûche de crêpe au cacao · crème fouettée et biscuits cacao', ru: 'Шоколадный блинный рулет · взбитые сливки и шоколадное печенье' },
     description: {
       fr: 'Une crêpe au cacao roulée bien serrée, comme une petite bûche. Par-dessus, on dépose la crème fouettée en zigzag, on plante des demi-biscuits cacao fourrés à la crème, puis on finit avec des éclats de biscuit. Le cacao, la crème légère et le croquant du biscuit dans chaque bouchée : une douceur à partager… ou pas.',
@@ -150,6 +155,7 @@ export const produits: Produit[] = [
     categorie: 'sucre',
     disponible: true,
     nom: { fr: 'La Bûche Velours Fraise', ru: 'Рулет «Бархатная клубника»' },
+    mention: crepeDuMois,
     accroche: { fr: 'Bûche de crêpe rouge façon red velvet · crème fouettée et fraises', ru: 'Красный блинный рулет в стиле red velvet · взбитые сливки и клубника' },
     description: {
       fr: 'Une crêpe rouge façon velours, roulée en bûche. Dessus, une crème fouettée généreuse, des fraises coupées en quartiers et une pluie de perles de sucre. Douce, fraîche, un peu acidulée grâce aux fraises : la bûche des jolies occasions, ou d’un samedi qui en mérite une.',
