@@ -15,6 +15,13 @@ export type Avis = {
 
 export const avis: Avis[] = [
   {
+    contexte: { fr: 'La Bûche Velours Fraise', ru: 'Рулет «Бархатная клубника»' },
+    texte: {
+      fr: 'Belle découverte, belle expérience gustative. Je valide à 100 %, un goût subtil qui donne envie d’en reprendre.',
+      ru: 'Прекрасное открытие и настоящее удовольствие для вкуса. Одобряю на 100 %: тонкий вкус, после которого хочется ещё.',
+    },
+  },
+  {
     prenom: 'Arsène F.',
     note: 5,
     contexte: { fr: 'Crêpes au poulet, pastels, bissap', ru: 'Блины с курицей, пастели, биссап' },
